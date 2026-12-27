@@ -203,26 +203,26 @@ function makeVectorBadge(kind, color) {
   c.width = 128; c.height = 128;
   const g = c.getContext("2d");
   g.clearRect(0, 0, 128, 128);
-  // Layered enamel-style rim, subtle metallic highlight and deep navy center.
-  g.save();
-  g.shadowColor = color; g.shadowBlur = 12;
-  g.beginPath(); g.arc(64, 64, 61, 0, Math.PI * 2);
-  g.lineWidth = 5; g.strokeStyle = color; g.stroke();
-  g.shadowBlur = 0;
-  g.beginPath(); g.arc(64, 64, 55, 0, Math.PI * 2);
-  g.lineWidth = 2; g.strokeStyle = "rgba(255,255,255,.62)"; g.stroke();
-  const badgeFill = g.createRadialGradient(48, 42, 4, 64, 64, 58);
-  badgeFill.addColorStop(0, "rgba(35,51,78,.98)");
-  badgeFill.addColorStop(0.62, "rgba(9,16,31,.98)");
-  badgeFill.addColorStop(1, "rgba(3,7,17,1)");
-  g.beginPath(); g.arc(64, 64, 51, 0, Math.PI * 2);
-  g.fillStyle = badgeFill; g.fill();
-  g.lineWidth = 3; g.strokeStyle = color; g.stroke();
-  g.beginPath(); g.arc(64, 64, 45, Math.PI * 1.12, Math.PI * 1.88);
-  g.lineWidth = 1.5; g.strokeStyle = "rgba(255,255,255,.24)"; g.stroke();
-  g.restore();
-  g.save(); g.translate(64, 64); g.scale(0.72, 0.72); g.strokeStyle = color; g.fillStyle = color;
-  g.lineWidth = 7; g.lineCap = "round"; g.lineJoin = "round";
+  // Compact enamel badge for resources; straits use a slim standalone marker.
+  if (kind !== "strait") {
+    g.save();
+    g.shadowColor = color; g.shadowBlur = 7;
+    g.beginPath(); g.arc(64, 64, 61, 0, Math.PI * 2);
+    g.lineWidth = 4; g.strokeStyle = color; g.stroke();
+    g.shadowBlur = 0;
+    g.beginPath(); g.arc(64, 64, 55, 0, Math.PI * 2);
+    g.lineWidth = 2; g.strokeStyle = "rgba(255,255,255,.62)"; g.stroke();
+    const badgeFill = g.createRadialGradient(48, 42, 4, 64, 64, 58);
+    badgeFill.addColorStop(0, "rgba(35,51,78,.98)");
+    badgeFill.addColorStop(0.62, "rgba(9,16,31,.98)");
+    badgeFill.addColorStop(1, "rgba(3,7,17,1)");
+    g.beginPath(); g.arc(64, 64, 51, 0, Math.PI * 2);
+    g.fillStyle = badgeFill; g.fill();
+    g.lineWidth = 3; g.strokeStyle = color; g.stroke();
+    g.restore();
+  }
+  g.save(); g.translate(64, 64); g.scale(kind === "strait" ? 0.92 : 0.62, kind === "strait" ? 0.92 : 0.62); g.strokeStyle = color; g.fillStyle = color;
+  g.lineWidth = kind === "strait" ? 9 : 7; g.lineCap = "round"; g.lineJoin = "round";
   if (kind === "oil") {
     g.beginPath(); g.moveTo(0,-37); g.bezierCurveTo(13,-17,27,-2,25,13); g.arc(0,13,25,0,Math.PI); g.bezierCurveTo(-27,-2,-13,-17,0,-37); g.fill();
   } else if (kind === "iron") {
@@ -253,7 +253,7 @@ function makeVectorBadge(kind, color) {
   g.restore();
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
-  const badgeSize = ["tank","anchor","plane","missile"].includes(kind) ? 0.026 : 0.038;
+  const badgeSize = kind === "strait" ? 0.016 : (["tank","anchor","plane","missile"].includes(kind) ? 0.021 : 0.023);
   spr.scale.set(badgeSize,badgeSize,1);
   spr.userData.baseScale = { x: badgeSize, y: badgeSize };
   zoomSprites.push(spr);
@@ -1027,7 +1027,8 @@ function loop(t) {
   if (!dragging && activePointers.size === 0 && angularVelocityX === 0) earth.rotation.y += dt * 0.008;
   clouds.rotation.y += dt * 0.010;
   // Country labels and all map markers stay compact; they shrink as the camera zooms in and grow as it zooms out.
-  const zoomScale = THREE.MathUtils.clamp(Math.pow(camDist / 2.6, 0.62), 0.68, 1.48);
+  // Markers stay tiny in the overview and grow slightly as the player zooms in.
+  const zoomScale = THREE.MathUtils.clamp(Math.pow(2.6 / camDist, 0.22), 0.88, 1.16);
   for (const sprite of zoomSprites) {
     const base = sprite.userData.baseScale;
     if (base) sprite.scale.set(base.x * zoomScale, base.y * zoomScale, 1);
