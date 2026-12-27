@@ -119,27 +119,10 @@ const zoomSprites = [];
 const countryLabels = [];
 
 const sphereMat = new THREE.MeshPhongMaterial({
-  // Vivid ocean fallback; the satellite land texture remains the base map.
   color: 0x78baff,
-  shininess: 72,
-  specular: new THREE.Color(0x4b9dff),
+  shininess: 24,
+  specular: new THREE.Color(0x20384f),
 });
-// Enhance blue-dominant ocean pixels only, keeping land colors and borders natural.
-sphereMat.onBeforeCompile = (shader) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    "#include <map_fragment>",
-    `#include <map_fragment>
-    float oceanBlue = diffuseColor.b - max(diffuseColor.r, diffuseColor.g) * 0.82;
-    float oceanMask = smoothstep(0.018, 0.105, oceanBlue);
-    vec3 vividOcean = vec3(
-      diffuseColor.r * 0.30,
-      diffuseColor.g * 0.68,
-      min(1.0, diffuseColor.b * 1.38 + 0.10)
-    );
-    diffuseColor.rgb = mix(diffuseColor.rgb, vividOcean, oceanMask * 0.92);`
-  );
-};
-sphereMat.customProgramCacheKey = () => "worldinwar-vivid-oceans-v1";
 const sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), sphereMat);
 earth.add(sphere);
 
