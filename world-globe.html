@@ -123,6 +123,23 @@ const sphereMat = new THREE.MeshPhongMaterial({
   shininess: 24,
   specular: new THREE.Color(0x20384f),
 });
+ // Recolor ocean pixels only; do not change lighting, clouds, land, or map geometry.
+ sphereMat.onBeforeCompile = (shader) => {
+   shader.fragmentShader = shader.fragmentShader.replace(
+     "#include <map_fragment>",
+     `#include <map_fragment>
+      vec3 mapColorBeforeOceanTint = diffuseColor.rgb;
+      float oceanBlueAmount = mapColorBeforeOceanTint.b - max(mapColorBeforeOceanTint.r, mapColorBeforeOceanTint.g) * 0.92;
+      float oceanOnlyMask = smoothstep(0.025, 0.14, oceanBlueAmount);
+      vec3 oceanBlueTarget = vec3(
+        mapColorBeforeOceanTint.r * 0.42,
+        mapColorBeforeOceanTint.g * 0.78,
+        min(1.0, mapColorBeforeOceanTint.b * 1.12 + 0.035)
+      );
+      diffuseColor.rgb = mix(mapColorBeforeOceanTint, oceanBlueTarget, oceanOnlyMask * 0.82);`
+   );
+ };
+ sphereMat.customProgramCacheKey = () => "worldinwar-ocean-color-only-v1";
 const sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), sphereMat);
 earth.add(sphere);
 
