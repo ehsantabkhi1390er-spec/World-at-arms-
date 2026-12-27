@@ -409,11 +409,76 @@ const CITY_LABEL_DATA = {
   "Portugal":[["لیسبون",38.72,-9.14],["پورتو",41.16,-8.63],["کویمبرا",40.21,-8.43],["براگا",41.55,-8.43],["فارو",37.02,-7.93],["اویراش",38.70,-9.30]],
   "Ireland":[["دوبلین",53.35,-6.26],["کورک",51.90,-8.47],["گالوی",53.27,-9.06],["لیمریک",52.66,-8.63],["واترفورد",52.26,-7.11],["دوندالک",54.00,-6.40]]
 };
+const CAPITAL_NAMES = {
+  "Argentina":"بوئنوس‌آیرس","South Africa":"پرتوریا","Albania":"تیرانا","Germany":"برلین",
+  "United States":"واشینگتن","Soviet Union":"مسکو","Spain":"مادرید","Australia":"کانبرا",
+  "Afghanistan":"کابل","Italy":"رم","Iran":"تهران","Brazil":"برازیلیا",
+  "United Kingdom":"لندن","Belgium":"بروکسل","Bulgaria":"صوفیه","Turkey":"آنکارا",
+  "China":"پکن","Denmark":"کپنهاگ","Romania":"بخارست","Japan":"توکیو",
+  "Saudi Arabia":"ریاض","France":"پاریس","Finland":"هلسینکی","Canada":"اتاوا",
+  "Poland":"ورشو","Hungary":"بوداپست","Norway":"اسلو","Netherlands":"آمستردام",
+  "Venezuela":"کاراکاس","Yugoslavia":"بلگراد","Greece":"آتن","Slovakia":"براتیسلاوا",
+  "New Zealand":"ولینگتون","اتیوپی (اشغال ایتالیا)":"آدیس‌آبابا","Switzerland":"برن",
+  "Sweden":"استکهلم","Portugal":"لیسبون","Ireland":"دوبلین"
+};
+
+function makeCityLabel(name, isCapital) {
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 112;
+  const g = c.getContext("2d");
+  g.clearRect(0, 0, 512, 112);
+  g.font = "700 34px Vazirmatn, IRANSans, Tahoma, sans-serif";
+  g.textBaseline = "middle";
+  g.lineWidth = 6;
+  g.strokeStyle = "rgba(0,0,0,0.82)";
+  if (isCapital) {
+    // Draw a tiny crisp five-point golden vector star beside the capital name.
+    const x = 455, y = 56, outer = 19, inner = 8;
+    g.beginPath();
+    for (let i=0;i<10;i++) {
+      const a = -Math.PI/2 + i*Math.PI/5;
+      const r = i%2===0 ? outer : inner;
+      const px=x+Math.cos(a)*r, py=y+Math.sin(a)*r;
+      if(i===0) g.moveTo(px,py); else g.lineTo(px,py);
+    }
+    g.closePath();
+    g.lineJoin = "round";
+    g.lineWidth = 4;
+    g.strokeStyle = "rgba(55,35,0,.95)";
+    g.fillStyle = "#ffca28";
+    g.stroke(); g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = "rgba(255,235,150,.9)";
+    g.stroke();
+  } else {
+    g.font = "700 34px Vazirmatn, IRANSans, Tahoma, sans-serif";
+    g.textAlign = "right";
+    g.strokeText("•", 455, 58);
+    g.fillStyle = "#dce9ff";
+    g.fillText("•", 455, 58);
+  }
+  g.font = "700 34px Vazirmatn, IRANSans, Tahoma, sans-serif";
+  g.textAlign = "right";
+  g.strokeStyle = "rgba(0,0,0,0.82)";
+  g.lineWidth = 6;
+  g.strokeText(name, 420, 58);
+  g.fillStyle = "#dce9ff";
+  g.fillText(name, 420, 58);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:true,depthWrite:false,side:THREE.FrontSide}));
+  label.scale.set(0.105,0.024,1);
+  label.userData.baseScale = {x:0.105,y:0.024};
+  label.userData.textWidthRatio = Math.min(0.92,(name.length*13+62)/512);
+  zoomSprites.push(label);
+  return label;
+}
+
 const cityLabels = [];
 for (const country of COUNTRIES) {
   const cities = CITY_LABEL_DATA[country.name] || [];
   for (const [name,lat,lng] of cities.slice(0,6)) {
-    const label = makeLabel("•" + name, "#dce9ff");
+    const label = makeCityLabel(name, name === CAPITAL_NAMES[country.name]);
     const pos = latLng(lat,lng,1.009);
     label.position.copy(pos);
     const normal = pos.clone().normalize();
