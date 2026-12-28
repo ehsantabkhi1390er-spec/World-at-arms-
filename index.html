@@ -24201,7 +24201,7 @@ const renderBuilding=b=>{
    const up=level<3&&!busy?'<button class="btn btn-primary" data-upgrade-instance="'+b.key+'" data-infrastructure-id="'+row.id+'">ارتقا به سطح '+fa(level+1)+'</button>':'<button class="btn btn-quiet" disabled>'+(busy?"در حال ارتقا":"حداکثر سطح ۳")+'</button>';
    return '<div class="waa-installation-row"><div><strong>'+escapeHTML(b.name)+' '+fa(index+1)+'</strong><small>استان: '+escapeHTML(place)+' • سطح '+fa(level)+' از ۳</small></div>'+up+'</div>';
   }).join("");
-  return '<article class="building-card waa-unified-building-card waa-multi-installation-card"><div class="waa-building-main"><div class="building-vector-wrap waa-building-icon-frame">'+buildingVectorMarkup(b)+'</div><div class="waa-building-center"><div class="building-name">'+escapeHTML(b.name)+'</div><div class="waa-building-level-row"><span>'+fa(rows.length)+' مورد ساخته‌شده</span></div><div class="waa-building-chips"><span class="waa-building-chip">ساخت چندگانه در استان‌ها</span></div></div></div><div class="waa-installation-list">'+(instances||'<small class="waa-installation-empty">هنوز موردی ساخته نشده است.</small>')+'</div><button class="btn btn-primary" data-build="'+b.key+'" '+(active?"disabled":"")+'>'+(active?"در صف عملیات":"＋ ساخت مورد جدید")+'</button></article>';
+  return '<article class="building-card waa-unified-building-card waa-multi-installation-card"><div class="waa-building-main"><div class="building-vector-wrap waa-building-icon-frame">'+buildingVectorMarkup(b)+'</div><div class="waa-building-center"><div class="building-name">'+escapeHTML(b.name)+'</div><div class="waa-building-level-row"><span>'+fa(rows.length)+' مورد ساخته‌شده</span></div><div class="waa-building-chips"><span class="waa-building-chip">ساخت چندگانه در استان‌ها</span></div></div></div><div class="waa-installation-list">'+(instances||'<small class="waa-installation-empty">هنوز موردی ساخته نشده است.</small>')+'</div></article>';
  }
  const built=hasBuilding(b.key),active=hasActiveBuildingOrder(b.key);
  const level=built?getBuildingLevel(b.key):0;
@@ -24236,7 +24236,7 @@ const renderBuilding=b=>{
  const metricText=Number(b.effect)>0?("+"+ (category==="economy"?money(metricValue):category==="welfare"||category==="intelligence"?fa(metricValue)+"%":fa(metricValue))):("−"+fa(metricValue));
  const actionLabel=!built?"ساخت ساختمان":b.noUpgrade?"ساختمان تک‌مرحله‌ای":level<3?"ارتقا به سطح "+fa(nextLevel):"حداکثر سطح ۳";
  const actionIcon=!built?"ساخت ساختمان":level<3&&!b.noUpgrade?"ارتقا":"حداکثر سطح";
- const actionButton=`<div class="waa-building-actions"><button class="btn btn-primary" data-build="${b.key}" ${built||active?"disabled":""} title="ساخت ${escapeHTML(b.name)}">＋ ساخت</button><button class="btn btn-primary" data-upgrade="${b.key}" ${!built||level>=3||b.noUpgrade||active?"disabled":""} title="ارتقای ${escapeHTML(b.name)}">${active?"در حال عملیات":level>=3?"حداکثر سطح":!built?"ابتدا ساخت":"↑ ارتقا"}</button></div>`;
+ const canBuildAgain=["airfield","barracks","missile_depot"].includes(b.key); const buildButton=canBuildAgain?`<button class="btn btn-primary" data-build="${b.key}" ${active?"disabled":""} title="ساخت ${escapeHTML(b.name)}">＋ ساخت</button>`:""; const upgradeButton=`<button class="btn btn-primary" data-upgrade="${b.key}" ${!built||level>=3||b.noUpgrade||active?"disabled":""} title="ارتقای ${escapeHTML(b.name)}">${active?"در حال عملیات":level>=3?"حداکثر سطح":!built?"ابتدا ساخت":"↑ ارتقا"}</button>`; const actionButton=`<div class="waa-building-actions">${buildButton}${upgradeButton}</div>`;
  const infoLine=built?`سطح ${fa(level)} از ۳`:statusLabel;
  return `<article class="building-card waa-unified-building-card" data-building-category="${category}">
  <div class="waa-building-main">
@@ -32146,4 +32146,56 @@ body:has(#managementPage.active) header.topbar.waa-reference-topbar .home-header
 #infrastructurePage .military-infra-cards .waa-building-icon-frame{flex:0 0 48px;width:48px;height:44px;display:grid;place-items:center;border-radius:10px;background:#ffffff12;border:1px solid #ffffff20}
 #infrastructurePage .military-infra-cards .building-vector{width:44px;height:36px;display:block}
 #infrastructurePage .military-infra-cards .waa-building-main{display:flex;align-items:center;gap:9px}
+</style>
+
+<style id="waa-infrastructure-card-reference-size-20261229">
+/* Match infrastructure cards to the supplied purple reference dimensions. */
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card{
+ min-height:156px!important;padding:12px 13px 11px!important;gap:8px!important;
+ border-radius:24px!important;border:1px solid #57446f!important;
+ background:linear-gradient(112deg,#291b3e 0%,#211632 58%,#302044 100%)!important;
+ box-shadow:0 7px 18px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ color:#f6efff!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-main{min-height:82px!important;gap:10px!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-icon-frame{
+ flex:0 0 76px!important;width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;
+ border-radius:22px!important;border:1px solid #78658a!important;background:linear-gradient(145deg,#443449,#34243e)!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-vector{width:58px!important;height:54px!important;display:block!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-center{align-self:center!important;min-width:0!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-name{margin:0 0 6px!important;color:#fff!important;font-size:15px!important;font-weight:900!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-level-row{color:#c8b9d5!important;font-size:10px!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .military-level-dash{width:15px!important;height:5px!important;background:#493653!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-chips{margin-top:7px!important;gap:5px!important;flex-wrap:wrap!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-chip{
+ background:#3a294b!important;color:#d9cbe4!important;border:1px solid #ffffff0b!important;
+ border-radius:18px!important;padding:4px 8px!important;font-size:9px!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric{
+ flex:0 0 76px!important;width:76px!important;min-height:76px!important;height:76px!important;
+ border-radius:22px!important;border:1px solid #806c50!important;background:linear-gradient(145deg,#493647,#38253d)!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric strong{color:#d5b66b!important;font-size:21px!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric small{color:#c8b7c8!important;font-size:9px!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-extra{color:#bcaac9!important;font-size:9px!important;gap:10px!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-extra b{color:#f0d99b!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-actions{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;gap:7px!important;width:100%!important;margin-top:3px!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-actions .btn{
+ width:100%!important;min-height:30px!important;height:30px!important;margin:0!important;padding:5px 7px!important;
+ border-radius:11px!important;font-size:10px!important;font-weight:900!important;
+ background:linear-gradient(110deg,#5b3a78,#7545a4)!important;border:1px solid #9a75b5!important;color:#fff!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-actions .btn:disabled{opacity:.62!important}
+@media(max-width:520px){
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card{min-height:150px!important;padding:11px 10px 10px!important;border-radius:21px!important}
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-icon-frame,
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric{
+  flex-basis:68px!important;width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;border-radius:19px!important;
+ }
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-name{font-size:13px!important}
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-chip{font-size:8px!important;padding:4px 6px!important}
+}
 </style>
