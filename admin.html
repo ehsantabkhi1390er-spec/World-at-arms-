@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#070b18">
 <title>WorldInWar | Supreme Command</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -26,7 +27,7 @@ body:before{
  radial-gradient(ellipse at 85% 70%,#321b63 0,transparent 40%),
  linear-gradient(140deg,#060a17,#0b1429 55%,#090d1c);
 }
-#space{position:fixed;inset:0;z-index:-2;pointer-events:none}
+#space{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:1!important}
 .orb{
  position:fixed;width:380px;height:380px;border-radius:50%;
  filter:blur(100px);opacity:.14;z-index:-1;pointer-events:none;
@@ -798,7 +799,7 @@ body:after{
 :root{--bg:#080d1c;--panel:#111a31;--panel2:#172541;--line:#34486d;--text:#f4f7ff;--muted:#a9b8d5;--blue:#69d9ff;--cyan:#59e2d0;--purple:#a98cff;--green:#62e0b1;--red:#ff7899;--gold:#ffd27b;--waa-glow:rgba(78,207,255,.18)}
 html,body{background:#080d1c!important;color:#f4f7ff!important}
 body:before{background:radial-gradient(ellipse at 12% 8%,#244c83 0,transparent 34%),radial-gradient(ellipse at 88% 18%,#462d77 0,transparent 32%),radial-gradient(ellipse at 52% 100%,#0d5967 0,transparent 38%),linear-gradient(145deg,#070b18,#101a31 55%,#090f20)!important;opacity:1!important}
-#space{opacity:.16!important}.orb{opacity:.25!important;filter:blur(100px)!important}
+#space{opacity:1!important}.orb{opacity:.25!important;filter:blur(100px)!important}
 #app .side{background:linear-gradient(180deg,#0e1930f7,#0a1226f7)!important;border-color:#49658d88!important;box-shadow:inset -1px 0 #72dfff18,12px 0 42px #0005!important}
 #app .brand{padding-bottom:22px!important;border-bottom:1px solid #6c8ab333!important}
 #app .logo{background:linear-gradient(135deg,#a98cff,#55d9e8 58%,#5de0b0)!important;color:#071321!important;box-shadow:0 0 30px #65d9ff44!important}
@@ -2189,92 +2190,116 @@ function bindPageEvents(page){
 }
 
 /* =========================
-   WWII SKY THEATER BACKGROUND
-   Clear blue sky, dark drifting clouds, two Tiger silhouettes,
-   one F4U silhouette and soft ember particles.
+   WWII 3D SKY THEATER
+   Real WebGL scene: volumetric Tiger tanks, F4U Corsair,
+   drifting clouds, falling bombs and glowing embers.
 ========================= */
 (function(){
  const canvas=document.getElementById('space');
- if(!canvas||!canvas.getContext)return;
- const ctx=canvas.getContext('2d');if(!ctx)return;
- let w=0,h=0,raf=0,last=0,t=0,dpr=1;
+ if(!canvas||!window.THREE)return;
+ const T=window.THREE;
+ let renderer,scene,camera,raf=0,last=0,clock=0,w=0,h=0;
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const clouds=Array.from({length:15},()=>({x:Math.random(),y:.08+Math.random()*.55,s:.55+Math.random()*1.25,v:.008+Math.random()*.018,a:.20+Math.random()*.18}));
- const embers=Array.from({length:65},()=>({x:Math.random(),y:Math.random(),r:.7+Math.random()*2.2,v:.012+Math.random()*.035,a:.25+Math.random()*.55,phase:Math.random()*6}));
- const bombs=[{x:.68,y:.39,v:.12,active:true},{x:.74,y:.40,v:.12,active:false}];
- function resize(){dpr=Math.min(window.devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);}
- function cloud(c,dt){
-  c.x+=c.v*dt;if(c.x>1.3)c.x=-.3;
-  const x=c.x*w,y=c.y*h,s=c.s;
-  ctx.fillStyle='rgba(20,31,43,'+c.a+')';
-  [[0,0,155,35],[-82,10,95,25],[80,8,105,29],[-25,-15,105,30]].forEach(q=>{ctx.beginPath();ctx.ellipse(x+q[0]*s,y+q[1]*s,q[2]*s,q[3]*s,0,0,Math.PI*2);ctx.fill();});
-  ctx.fillStyle='rgba(5,14,25,.10)';ctx.beginPath();ctx.ellipse(x,y+22*s,175*s,25*s,0,0,Math.PI*2);ctx.fill();
+ try{
+  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+ }catch(e){console.warn('3D background unavailable:',e);return;}
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ renderer.setClearColor(0x000000,0);
+ renderer.outputColorSpace=T.SRGBColorSpace;
+ renderer.toneMapping=T.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.22;
+ scene=new T.Scene();
+ camera=new T.PerspectiveCamera(43,1,.1,140);
+ camera.position.set(0,5.2,19);
+ camera.lookAt(0,0,0);
+ scene.add(new T.HemisphereLight(0xb9e5ff,0x26301f,2.0));
+ const sun=new T.DirectionalLight(0xffedcf,3.2);sun.position.set(-7,12,8);scene.add(sun);
+ const rim=new T.DirectionalLight(0x4aaeff,1.5);rim.position.set(8,5,-8);scene.add(rim);
+ const mat=(color,rough=.78,metal=0)=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+ const olive=mat(0x59644b),oliveLight=mat(0x778064),dark=mat(0x202923),steel=mat(0x353c3d,.48,.65),glass=mat(0x182b38,.25,.35),rubber=mat(0x111817);
+ function box(parent,x,y,z,sx,sy,sz,m){const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);parent.add(o);return o;}
+ function cylinder(parent,x,y,z,rt,rb,len,m,axis='x',segments=16){const o=new T.Mesh(new T.CylinderGeometry(rt,rb,len,segments),m);o.position.set(x,y,z);if(axis==='x')o.rotation.z=Math.PI/2;else if(axis==='z')o.rotation.x=Math.PI/2;parent.add(o);return o;}
+ function buildTiger(x,z,rot){
+  const g=new T.Group();g.position.set(x,-2.55,z);g.rotation.y=rot;scene.add(g);
+  // broad tracks, inner running gear and hull
+  for(const side of [-1,1]){
+   const track=box(g,0,.03,side*.91,3.5,.55,.27,dark);
+   for(let i=0;i<7;i++){
+    const wheel=new T.Mesh(new T.CylinderGeometry(.28,.28,.18,18),steel);
+    wheel.rotation.x=Math.PI/2;wheel.position.set(-1.28+i*.42,-.02,side*1.08);g.add(wheel);
+    const hub=new T.Mesh(new T.CylinderGeometry(.105,.105,.2,12),oliveLight);hub.rotation.x=Math.PI/2;hub.position.set(-1.28+i*.42,-.02,side*1.19);g.add(hub);
+   }
+  }
+  box(g,0,.42,0,3.15,.82,1.62,olive);
+  const glacis=box(g,-1.2,.72,0,.9,.42,1.55,oliveLight);glacis.rotation.z=-.23;
+  box(g,1.05,.68,0,.85,.42,1.56,olive);
+  const turret=new T.Group();turret.position.set(.1,1.03,0);g.add(turret);
+  const base=new T.Mesh(new T.CylinderGeometry(.83,.9,.35,12),olive);base.position.y=.12;turret.add(base);
+  const top=box(turret,0,.39,0,1.55,.55,1.35,oliveLight);top.rotation.y=.03;
+  cylinder(turret,1.28,.43,0,.105,.105,2.35,steel,'x',12);
+  cylinder(turret,2.42,.43,0,.15,.15,.24,dark,'x',12);
+  const cupola=new T.Mesh(new T.CylinderGeometry(.25,.28,.22,12),olive);cupola.position.set(-.35,.78,-.18);turret.add(cupola);
+  // hatches and simple armor plates
+  for(const q of [-.5,.5]){const hatch=new T.Mesh(new T.CylinderGeometry(.2,.2,.08,16),dark);hatch.position.set(q,.69,q*.35);turret.add(hatch);}
+  for(let i=0;i<5;i++)box(g,-1.15+i*.48,.86,.84,.28,.09,.04,oliveLight);
+  g.userData.turret=turret;return g;
  }
- function tank(x,y,s,flip){
-  ctx.save();ctx.translate(x,y);ctx.scale(s*(flip?-1:1),s);
-  ctx.fillStyle='rgba(12,25,24,.94)';
-  // tracks and road wheels
-  ctx.beginPath();ctx.roundRect(-94,-4,188,30,12);ctx.fill();
-  for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(-72+i*24,11,8,0,Math.PI*2);ctx.fillStyle='rgba(104,113,91,.8)';ctx.fill();ctx.fillStyle='rgba(12,25,24,.94)';}
-  // hull, turret, barrel
-  ctx.fillStyle='#182b26';ctx.beginPath();ctx.moveTo(-82,-8);ctx.lineTo(-67,-32);ctx.lineTo(65,-32);ctx.lineTo(84,-8);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#263a2d';ctx.beginPath();ctx.roundRect(-35,-53,76,27,10);ctx.fill();
-  ctx.fillRect(22,-48,86,7);
-  ctx.fillStyle='rgba(151,163,126,.25)';ctx.fillRect(-60,-27,110,3);
-  ctx.restore();
+ const tigerA=buildTiger(-4.3,.5,-.12),tigerB=buildTiger(4.4,-1.0,Math.PI+.10);
+ // Corsair-inspired 3D aircraft with recognizable gull-wing profile
+ const plane=new T.Group();plane.position.set(7,4.1,-1.2);plane.rotation.z=-.045;scene.add(plane);
+ const navy=mat(0x25445a,.48,.22),navy2=mat(0x355d72,.55,.16),canopy=mat(0x8bc4d6,.22,.35),propMat=mat(0x171c20,.42,.55);
+ const fus=new T.Mesh(new T.CylinderGeometry(.24,.34,4.5,16),navy);fus.rotation.z=Math.PI/2;plane.add(fus);
+ const nose=new T.Mesh(new T.ConeGeometry(.29,.72,16),navy2);nose.rotation.z=-Math.PI/2;nose.position.x=2.55;plane.add(nose);
+ // bent gull wings, each wing segment is a separate 3D airfoil
+ function wingSegment(x,len,y,angle){const wing=new T.Mesh(new T.BoxGeometry(len,.13,1.42),navy2);wing.position.set(x,y,0);wing.rotation.z=angle;plane.add(wing);return wing;}
+ wingSegment(-.05,2.25,-.04,.10);wingSegment(-1.65,2.0,.22,-.12);
+ const tail=box(plane,-1.88,.12,0,.85,.1,1.05,navy2);
+ box(plane,-1.93,.48,0,.72,.08,.12,navy);
+ const cockpit=new T.Mesh(new T.SphereGeometry(.31,16,12),canopy);cockpit.scale.set(1.15,.68,.85);cockpit.position.set(.42,.34,0);plane.add(cockpit);
+ // engine cowling, propeller hub and rotating blades
+ const prop=new T.Group();prop.position.set(2.94,0,0);plane.add(prop);
+ cylinder(prop,0,0,0,.14,.14,.28,propMat,'x',12);
+ for(let i=0;i<3;i++){const blade=box(prop,.12,0,0,.13,1.22,.11,propMat);blade.rotation.x=i*Math.PI*2/3;}
+ // underwing bomb shapes: simple external silhouettes
+ const bombs=[];
+ for(const x of [-.35,-1.0]){const b=new T.Mesh(new T.CapsuleGeometry(.105,.55,4,10),mat(0x303b3d,.55,.4));b.position.set(x,-.35,.48);plane.add(b);bombs.push({mesh:b,active:false});}
+ // drifting layered volumetric clouds
+ const cloudMat=new T.MeshStandardMaterial({color:0x263748,roughness:1,transparent:true,opacity:.43,depthWrite:false});
+ const clouds=[];
+ for(let i=0;i<17;i++){
+  const group=new T.Group();group.position.set((Math.random()-.5)*35,2+Math.random()*8,-7-Math.random()*12);
+  for(let j=0;j<5;j++){const puff=new T.Mesh(new T.SphereGeometry(1,12,9),cloudMat);puff.scale.set(1.6+Math.random()*2,.55+Math.random()*.7,.75+Math.random()*.7);puff.position.set((j-2)*1.25,Math.random()*.35,Math.random()*.5);group.add(puff);}
+  scene.add(group);clouds.push(group);
  }
- function f4u(x,y,s){
-  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  ctx.fillStyle='rgba(9,20,29,.92)';
-  // stylized gull-wing fighter silhouette
-  ctx.beginPath();ctx.moveTo(-68,-2);ctx.lineTo(-24,-8);ctx.lineTo(-10,-40);ctx.lineTo(1,-42);ctx.lineTo(7,-9);ctx.lineTo(40,-5);ctx.lineTo(62,-2);ctx.lineTo(40,2);ctx.lineTo(7,7);ctx.lineTo(1,30);ctx.lineTo(-8,30);ctx.lineTo(-19,7);ctx.lineTo(-68,2);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.ellipse(-4,-2,19,7,0,0,Math.PI*2);ctx.fill();
-  ctx.restore();
+ // low-poly warm embers, individually animated in 3D
+ const emberCount=100,emberGeo=new T.BufferGeometry(),positions=new Float32Array(emberCount*3),emberData=[];
+ for(let i=0;i<emberCount;i++){positions[i*3]=(Math.random()-.5)*27;positions[i*3+1]=-3+Math.random()*10;positions[i*3+2]=Math.random()*7-3;emberData.push({v:.3+Math.random()*.8,p:Math.random()*6});}
+ emberGeo.setAttribute('position',new T.BufferAttribute(positions,3));
+ const emberMat=new T.PointsMaterial({color:0xffa34f,size:.075,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false});
+ scene.add(new T.Points(emberGeo,emberMat));
+ // small ground haze to anchor the tanks in the scene
+ const haze=new T.Mesh(new T.PlaneGeometry(34,12),new T.MeshBasicMaterial({color:0x172b32,transparent:true,opacity:.22,depthWrite:false}));
+ haze.rotation.x=-Math.PI/2;haze.position.set(0,-3.18,-1);scene.add(haze);
+ function resize(){w=window.innerWidth;h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ function render(now){
+  if(document.hidden){raf=0;return;}
+  if(!last)last=now;const dt=Math.min((now-last)/1000,.05);last=now;clock+=dt;
+  plane.position.x=7-Math.sin(clock*.13)*5.8;plane.position.y=4.05+Math.sin(clock*.65)*.32;plane.rotation.y=Math.sin(clock*.18)*.12;prop.rotation.x+=dt*24;
+  tigerA.rotation.y=-.12+Math.sin(clock*.22)*.025;tigerB.rotation.y=Math.PI+.10+Math.sin(clock*.2)*.02;
+  clouds.forEach((c,i)=>{c.position.x+=dt*(.18+i%3*.06);if(c.position.x>22)c.position.x=-22;});
+  bombs.forEach((b,i)=>{if(!b.active&&Math.sin(clock*.7+i*1.8)>.985)b.active=true;if(b.active){b.mesh.position.y-=dt*1.7;b.mesh.position.z+=dt*.15;if(b.mesh.position.y<-2.7){b.active=false;b.mesh.position.y=-.35;}}});
+  const p=emberGeo.attributes.position;
+  for(let i=0;i<emberCount;i++){let y=p.getY(i)+dt*emberData[i].v*.45;if(y>7)y=-3;p.setY(i,y);p.setX(i,p.getX(i)+Math.sin(clock+emberData[i].p)*dt*.12);}
+  p.needsUpdate=true;
+  camera.position.x=Math.sin(clock*.09)*.28;camera.position.y=5.2+Math.sin(clock*.14)*.12;camera.lookAt(0,-.1,0);
+  renderer.render(scene,camera);
+  if(!reduced)raf=requestAnimationFrame(render);
  }
- function draw(now){
-  if(document.hidden){raf=0;return;}if(!last)last=now;
-  const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
-  ctx.clearRect(0,0,w,h);
-  const sky=ctx.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,'rgba(39,145,214,.34)');sky.addColorStop(.52,'rgba(35,112,166,.20)');sky.addColorStop(1,'rgba(8,24,39,.72)');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-  // soft daylight behind the cloud layer
-  const sun=ctx.createRadialGradient(w*.72,h*.18,5,w*.72,h*.18,Math.max(w,h)*.55);
-  sun.addColorStop(0,'rgba(161,218,255,.25)');sun.addColorStop(1,'rgba(161,218,255,0)');
-  ctx.fillStyle=sun;ctx.fillRect(0,0,w,h);
-  clouds.forEach(c=>cloud(c,dt));
-  // two German Tiger tanks, staged low in the scene
-  const baseY=h*.84;
-  tank(w*.30,baseY,Math.max(.55,Math.min(1.05,w/1150)),false);
-  tank(w*.70,baseY+8,Math.max(.55,Math.min(1.05,w/1150)),true);
-  // American F4U crossing above and in front of the tanks
-  const px=w*(.78-((t*.025)%1.25));
-  const py=h*.34+Math.sin(t*.65)*h*.018;
-  f4u(px,py,Math.max(.65,Math.min(1.1,w/1050)));
-  // purely decorative falling bomb shapes, no technical detail
-  bombs.forEach(b=>{
-   if(!b.active)return;
-   b.y+=b.v*dt;
-   const bx=px-w*.015,by=py+h*(b.y-.39);
-   ctx.save();ctx.translate(bx,by);ctx.rotate(.22);
-   ctx.fillStyle='rgba(16,23,28,.92)';ctx.beginPath();ctx.ellipse(0,0,4,10,0,0,Math.PI*2);ctx.fill();ctx.restore();
-   if(b.y>.78){b.y=.39;}
-  });
-  // warm drifting embers across the foreground
-  embers.forEach(e=>{
-   e.y-=e.v*dt*.18;e.x+=Math.sin(t*.8+e.phase)*dt*.012;
-   if(e.y<-.03){e.y=1.03;e.x=Math.random();}
-   const pulse=.55+.45*Math.sin(t*2+e.phase);
-   ctx.beginPath();ctx.fillStyle='rgba(255,154,65,'+(e.a*pulse)+')';ctx.arc(e.x*w,e.y*h,e.r,0,Math.PI*2);ctx.fill();
-   ctx.beginPath();ctx.fillStyle='rgba(255,210,126,'+(e.a*pulse*.32)+')';ctx.arc(e.x*w,e.y*h,e.r*2.7,0,Math.PI*2);ctx.fill();
-  });
-  if(!reduced)raf=requestAnimationFrame(draw);
- }
- function start(){if(!raf){last=0;raf=requestAnimationFrame(draw);}}
+ function start(){if(!raf){last=0;raf=requestAnimationFrame(render);}}
  function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
  window.addEventListener('resize',resize,{passive:true});resize();
- if(reduced)draw(0);else start();
+ if(reduced)render(0);else start();
 })();
 
 init().catch(fail);
