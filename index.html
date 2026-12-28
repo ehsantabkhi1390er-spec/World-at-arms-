@@ -20734,9 +20734,9 @@ SHRP2BhGoAAAAABJRU5ErkJggg==
 <div class="resource-card"><span>🛢️ نفت</span><strong id="infraOil">۰</strong><small>موجودی</small></div>
 <div class="resource-card"><span>🌾 غذا</span><strong id="infraFood">۰</strong><small id="infraFoodIncome">درآمد روزانه: ۰</small></div>
 </div>
-<div class="resource-secondary">
-<div class="secondary-card"><span>⚡ برق کشور</span><strong id="infraElectricity">۰</strong><small>کسر یک‌باره هنگام ساخت یا ارتقا</small></div>
-<div class="secondary-card"><span> خزانه</span><strong id="infraBalance">۰</strong></div>
+<div class="resource-secondary waa-infra-stats-card" aria-label="وضعیت منابع و ظرفیت کشور">
+<div class="secondary-card"><span>⚡ برق کشور</span><strong id="infraElectricity">۰</strong><small>ظرفیت برق آزاد</small></div>
+<div class="secondary-card"><span>🏦 خزانه</span><strong id="infraBalance">۰</strong></div>
 <div class="secondary-card"><span>👥 نیروی انسانی</span><strong id="infraManpower">۰</strong></div>
 <div class="secondary-card"><span>📈 تولید روزانه نیروی انسانی</span><strong id="infraManpowerIncome">۰</strong></div>
 </div>
@@ -20754,6 +20754,7 @@ SHRP2BhGoAAAAABJRU5ErkJggg==
 <button class="tab" data-infra-category="welfare">رفاه</button>
 <button class="tab" data-infra-category="intelligence">سازمان اطلاعات</button>
 </div>
+<div class="resource-card waa-uranium-resource"><span>☢️ اورانیوم</span><strong id="infraUranium">۰</strong><small>موجودی</small></div>
 <div class="notice" id="infraEconomyIncome" style="display:none">درآمد روزانه اقتصاد: ۰</div>
 <div id="buildingList" class="building-grid"></div>
 </div>
@@ -23747,11 +23748,10 @@ async function sendShopPurchase(){
         /* ساختمان‌ها */
 const buildingCatalog={
 military:[
-{key:"airfield",name:"فرودگاه",price:1700000,power:7,time:1200,desc:"زیرساخت پشتیبانی نیروی هوایی"},
-{key:"barracks",name:"پادگان",price:1500000,power:6,time:1200,desc:"زیرساخت آموزشی نیروهای زمینی"},
+{key:"airfield",name:"فرودگاه",price:1700000,power:7,time:1200,desc:"زیرساخت استقرار و پشتیبانی هواپیماهای تولیدشده"},
+{key:"barracks",name:"پادگان",price:1500000,power:6,time:1200,desc:"زیرساخت استقرار و پشتیبانی نیروهای زمینی"},
 {key:"missile_depot",name:"انبار موشک",price:2500000,power:8,time:1200,desc:"زیرساخت ذخیره تجهیزات پشتیبانی"},
 {key:"port",name:"بندر",price:1000000,power:6,time:1200,desc:"زیرساخت پشتیبانی دریایی"},
-{key:"aircraft_industry",name:"صنایع هواپیمایی",price:2000000,power:5,time:1200,desc:"زیرساخت تولید تجهیزات هوایی"},
 {key:"armor_factory",name:"کارخانه زرهی",price:2000000,power:7,time:1200,desc:"زیرساخت تولید تجهیزات زرهی"},
 {key:"missile_factory",name:"کارخانه موشکی",price:3000000,power:10,time:1200,desc:"زیرساخت پشتیبانی دوربرد در بازی"},
 {key:"shipyard",name:"کارخانه کشتی‌سازی",price:1300000,power:4,time:1200,desc:"زیرساخت ساخت شناورهای بازی"}
@@ -23784,6 +23784,7 @@ intelligence:[
 {category:"intelligence",key:"intelligence_agency",name:"سازمان اطلاعات",price:3000000,power:6,effect:20,time:5340,desc:"افزایش ۲۰٪ توان ضدجاسوسی"}
 ],
 economy:[
+{category:"economy",key:"aircraft_industry",name:"صنایع هواپیمایی",price:2000000,power:5,effect:0,time:1200,desc:"محل تولید هواپیما؛ برای استقرار هواپیماها به فرودگاه نیاز است."},
 {category:"economy",key:"information_technology",name:"فناوری و اطلاعات",price:700000,power:2,effect:500000,time:1500,desc:"افزایش درآمد روزانه خزانه"},
 {category:"economy",key:"steel_factory",name:"کارخانه فولاد",price:100000,power:3,effect:800000,time:1500,desc:"افزایش درآمد روزانه خزانه"},
 {category:"economy",key:"pharmaceutical",name:"داروسازی",price:2000000,power:4,effect:1500000,time:1500,desc:"افزایش درآمد روزانه خزانه"},
@@ -23835,6 +23836,7 @@ setText("infraFood",fa(c.food));
 setText("infraFoodIncome","تولید روزانه: "+fa(c.daily_food_income));
 setText("infraFoodConsumption","مصرف روزانه غذا: "+fa(c.daily_food_consumption||0));
 setText("infraElectricity",fa(c.electricity));
+setText("infraUranium",fa(c.uranium??0));
 setText("infraManpower",fa(c.manpower));
 setText("infraManpowerIncome",fa(c.daily_manpower_income||0));
 const incomeLabels=[`آهن: ${fa(c.daily_iron_income||0)}`,`نفت: ${fa(c.daily_oil_income||0)}`];
@@ -24181,7 +24183,7 @@ if(!box)return;
 if(!list.length){box.className="empty-queue";box.textContent="ساختمانی در این دسته تعریف نشده است.";return;}
 box.className="building-grid";
 const renderBuilding=b=>{
- if(["aircraft_industry","armor_factory","shipyard"].includes(b.key)){
+ if(["armor_factory","shipyard"].includes(b.key)){
   const rows=(state.infraData?.infrastructure||[]).filter(row=>row.building_key===b.key&&Number(row.quantity)>0);
   const active=hasActiveBuildingOrder(b.key);
   const instances=rows.map((row,index)=>{
@@ -24226,7 +24228,7 @@ const renderBuilding=b=>{
  const metricText=Number(b.effect)>0?("+"+ (category==="economy"?money(metricValue):category==="welfare"||category==="intelligence"?fa(metricValue)+"%":fa(metricValue))):("−"+fa(metricValue));
  const actionLabel=!built?"ساخت ساختمان":b.noUpgrade?"ساختمان تک‌مرحله‌ای":level<3?"ارتقا به سطح "+fa(nextLevel):"حداکثر سطح ۳";
  const actionIcon=!built?"ساخت ساختمان":level<3&&!b.noUpgrade?"ارتقا":"حداکثر سطح";
- const actionButton=button.replace(/>[^<]*<\/button>$/, ` aria-label="${actionLabel}" title="${actionLabel}">${actionIcon}</button>`);
+ const actionButton=`<div class="waa-building-actions"><button class="btn btn-primary" data-build="${b.key}" ${built||active?"disabled":""} title="ساخت ${escapeHTML(b.name)}">＋ ساخت</button><button class="btn btn-primary" data-upgrade="${b.key}" ${!built||level>=3||b.noUpgrade||active?"disabled":""} title="ارتقای ${escapeHTML(b.name)}">${active?"در حال عملیات":level>=3?"حداکثر سطح":!built?"ابتدا ساخت":"↑ ارتقا"}</button></div>`;
  const infoLine=built?`سطح ${fa(level)} از ۳`:statusLabel;
  return `<article class="building-card waa-unified-building-card" data-building-category="${category}">
  <div class="waa-building-main">
@@ -24244,7 +24246,7 @@ const renderBuilding=b=>{
 };
 if(category==="military"){
  const groups=[
-  {title:"نیروی هوایی",icon:'<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M22 2l4 2 3 10 15 7v4l-16-2-2 7 5 2v2l-8-1-8 1v-2l5-2-2-7-16 2v-4l15-7z" fill="#9fcde3" stroke="#52758b" stroke-width="1.5"/></svg>',keys:["airfield","aircraft_industry"]},
+  {title:"نیروی هوایی",icon:'<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M22 2l4 2 3 10 15 7v4l-16-2-2 7 5 2v2l-8-1-8 1v-2l5-2-2-7-16 2v-4l15-7z" fill="#9fcde3" stroke="#52758b" stroke-width="1.5"/></svg>',keys:["airfield"]},
   {title:"نیروی زمینی و زرهی",icon:'<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 19h38l-5 8H11zM12 18l5-9h15l7 9z" fill="#8fb49a" stroke="#4d6e61" stroke-width="1.5"/><path d="M27 9l4-4h8" stroke="#4d6e61" stroke-width="2"/></svg>',keys:["barracks","armor_factory"]},
   {title:"نیروی دریایی",icon:'<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 19h40l-8 9H12z" fill="#77aabd" stroke="#466d80" stroke-width="1.5"/><path d="M17 18V4h3v14M19 7h17v3H19" fill="none" stroke="#466d80" stroke-width="1.5"/></svg>',keys:["port","shipyard"]},
   {title:"موشکی",icon:'<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M24 2c7 6 9 13 7 21H17c-2-8 0-15 7-21z" fill="#b9cbd7" stroke="#526d80" stroke-width="1.5"/><path d="M17 17L8 26l10-2M31 17l9 9-10-2" fill="#8ca7b8" stroke="#526d80" stroke-width="1.5"/></svg>',keys:["missile_depot","missile_factory"]}
@@ -31403,6 +31405,27 @@ body:has(#managementPage.active) header.topbar.waa-reference-topbar .home-header
 </style>
 
 
+
+
+<style id="waa-infrastructure-clean-layout-20261229">
+/* Infrastructure page: coherent surface, compact resource stats and balanced actions. */
+#infrastructurePage .panel{background:linear-gradient(145deg,#e9f5e8 0%,#e6f1fb 100%)!important;border:1px solid #cbdcc7!important;box-shadow:0 7px 20px rgba(100,130,90,.12),inset 0 1px rgba(255,255,255,.55)!important}
+#infrastructurePage .resource-secondary.waa-infra-stats-card{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:12px!important;padding:10px!important;border:1px solid #cbdcc7!important;border-radius:14px!important;background:linear-gradient(135deg,#dcefe5,#e2eff8)!important;box-shadow:0 4px 13px rgba(90,130,105,.10)!important}
+#infrastructurePage .waa-infra-stats-card .secondary-card{min-width:0!important;min-height:67px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:9px 10px!important;border:1px solid #c7dcca!important;border-radius:11px!important;background:linear-gradient(145deg,#edf8ee,#eaf3fb)!important;color:#385b4d!important}
+#infrastructurePage .waa-infra-stats-card .secondary-card span{font-size:10px!important;color:#547765!important}
+#infrastructurePage .waa-infra-stats-card .secondary-card strong{font-size:17px!important;color:#315d50!important;line-height:1.35!important}
+#infrastructurePage .waa-infra-stats-card .secondary-card small{font-size:8px!important;color:#728b7d!important}
+#infrastructurePage .waa-uranium-resource{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:10px 0 12px!important;padding:10px 13px!important;border-radius:12px!important;background:linear-gradient(110deg,#e4f5e9,#e3f0fb)!important;border:1px solid #c2dbc7!important;color:#365b4b!important}
+#infrastructurePage .waa-uranium-resource span{font-size:11px!important;color:#527765!important;font-weight:800!important}
+#infrastructurePage .waa-uranium-resource strong{font-size:17px!important;color:#315d50!important}
+#infrastructurePage .waa-uranium-resource small{font-size:9px!important;color:#728b7d!important}
+#infrastructurePage .waa-building-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;margin-top:5px!important}
+#infrastructurePage .waa-building-actions .btn{width:100%!important;min-width:0!important;min-height:39px!important;margin:0!important;padding:8px 7px!important;border-radius:11px!important;font-size:11px!important;font-weight:900!important;box-shadow:0 3px 8px rgba(68,110,93,.10)!important}
+#infrastructurePage .waa-building-actions .btn:disabled{opacity:.55!important;filter:saturate(.55)!important}
+#infrastructurePage .resource-card,#infrastructurePage .secondary-card,#infrastructurePage .notice{background:linear-gradient(145deg,#edf8ee,#e8f2fb)!important;border-color:#cbdcc7!important;color:#3e604e!important}
+#infrastructurePage .section-title h3{color:#527a4c!important}
+@media(max-width:520px){#infrastructurePage .resource-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}#infrastructurePage .resource-card{padding:9px 5px!important}#infrastructurePage .resource-card span{font-size:9px!important}#infrastructurePage .resource-card strong{font-size:14px!important}#infrastructurePage .waa-infra-stats-card{gap:7px!important;padding:8px!important}#infrastructurePage .waa-infra-stats-card .secondary-card{padding:8px!important;min-height:63px!important}#infrastructurePage .waa-infra-stats-card .secondary-card span{font-size:9px!important}#infrastructurePage .waa-building-actions .btn{font-size:10px!important}}
+</style>
 
 </body>
 </html>
