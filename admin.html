@@ -2221,27 +2221,85 @@ function bindPageEvents(page){
  function cylinder(parent,x,y,z,rt,rb,len,m,axis='x',segments=16){const o=new T.Mesh(new T.CylinderGeometry(rt,rb,len,segments),m);o.position.set(x,y,z);if(axis==='x')o.rotation.z=Math.PI/2;else if(axis==='z')o.rotation.x=Math.PI/2;parent.add(o);return o;}
  function buildTiger(x,z,rot){
   const g=new T.Group();g.position.set(x,-2.55,z);g.rotation.y=rot;scene.add(g);
-  // broad tracks, inner running gear and hull
+  const hullMat=mat(0x555d43,.88),edgeMat=mat(0x73775a,.82),trackMat=mat(0x171d1c,.94),wheelMat=mat(0x343b35,.9),hubMat=mat(0x69705a,.72),metalMat=mat(0x30383a,.42,.62),shadowMat=mat(0x252d27,.92);
+  // Tiger I running gear: broad track belts and eight large overlapping road wheels per side.
   for(const side of [-1,1]){
-   const track=box(g,0,.03,side*.91,3.5,.55,.27,dark);
-   for(let i=0;i<7;i++){
-    const wheel=new T.Mesh(new T.CylinderGeometry(.28,.28,.18,18),steel);
-    wheel.rotation.x=Math.PI/2;wheel.position.set(-1.28+i*.42,-.02,side*1.08);g.add(wheel);
-    const hub=new T.Mesh(new T.CylinderGeometry(.105,.105,.2,12),oliveLight);hub.rotation.x=Math.PI/2;hub.position.set(-1.28+i*.42,-.02,side*1.19);g.add(hub);
+   const zSide=side*.98;
+   box(g,0,.03,zSide,3.72,.57,.25,trackMat);
+   // curved ends of the track loop
+   for(const end of [-1,1]){
+    const idler=new T.Mesh(new T.CylinderGeometry(.39,.39,.25,24),trackMat);
+    idler.rotation.x=Math.PI/2;idler.position.set(end*1.55,.02,zSide);g.add(idler);
+   }
+   for(let i=0;i<36;i++){
+    const u=i/36*Math.PI*2;
+    const px=Math.cos(u)*1.58,py=.03+Math.sin(u)*.285;
+    const link=box(g,px,py,zSide+side*.145,.115,.105,.035,metalMat);
+    link.rotation.z=u;
+    // raised guide teeth on the inside of selected track shoes
+    if(i%2===0)box(g,px,py,zSide,.045,.12,.08,shadowMat).rotation.z=u;
+   }
+   for(let i=0;i<8;i++){
+    const x=-1.28+i*.365;
+    const wheel=new T.Mesh(new T.CylinderGeometry(.315,.315,.17,24),wheelMat);
+    wheel.rotation.x=Math.PI/2;wheel.position.set(x,-.015,side*1.115);g.add(wheel);
+    const hub=new T.Mesh(new T.CylinderGeometry(.145,.145,.19,20),hubMat);
+    hub.rotation.x=Math.PI/2;hub.position.set(x,-.015,side*1.22);g.add(hub);
+    const cap=new T.Mesh(new T.CylinderGeometry(.055,.055,.2,16),metalMat);
+    cap.rotation.x=Math.PI/2;cap.position.set(x,-.015,side*1.31);g.add(cap);
+   }
+   // upper track guards and side armor plates
+   box(g,-.02,.52,side*1.01,2.95,.12,.22,hullMat);
+   for(let i=0;i<5;i++){
+    const skirt=box(g,-1.15+i*.55,.39,side*1.13,.52,.34,.075,hullMat);
+    skirt.rotation.z=(i===0?-.08:i===4?.08:0);
+    const bolt=new T.Mesh(new T.SphereGeometry(.035,8,6),metalMat);bolt.position.set(-1.15+i*.55,.53,side*1.18);g.add(bolt);
    }
   }
-  box(g,0,.42,0,3.15,.82,1.62,olive);
-  const glacis=box(g,-1.2,.72,0,.9,.42,1.55,oliveLight);glacis.rotation.z=-.23;
-  box(g,1.05,.68,0,.85,.42,1.56,olive);
-  const turret=new T.Group();turret.position.set(.1,1.03,0);g.add(turret);
-  const base=new T.Mesh(new T.CylinderGeometry(.83,.9,.35,12),olive);base.position.y=.12;turret.add(base);
-  const top=box(turret,0,.39,0,1.55,.55,1.35,oliveLight);top.rotation.y=.03;
-  cylinder(turret,1.28,.43,0,.105,.105,2.35,steel,'x',12);
-  cylinder(turret,2.42,.43,0,.15,.15,.24,dark,'x',12);
-  const cupola=new T.Mesh(new T.CylinderGeometry(.25,.28,.22,12),olive);cupola.position.set(-.35,.78,-.18);turret.add(cupola);
-  // hatches and simple armor plates
-  for(const q of [-.5,.5]){const hatch=new T.Mesh(new T.CylinderGeometry(.2,.2,.08,16),dark);hatch.position.set(q,.69,q*.35);turret.add(hatch);}
-  for(let i=0;i<5;i++)box(g,-1.15+i*.48,.86,.84,.28,.09,.04,oliveLight);
+  // angular, sloped Tiger I hull rather than a toy-like rectangular block
+  const hullShape=new T.Shape();
+  hullShape.moveTo(-1.78,0);hullShape.lineTo(1.62,0);hullShape.lineTo(1.62,.48);hullShape.lineTo(1.32,.76);hullShape.lineTo(-1.28,.76);hullShape.lineTo(-1.78,.42);hullShape.closePath();
+  const hullGeo=new T.ExtrudeGeometry(hullShape,{depth:1.55,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.045,bevelThickness:.045});
+  hullGeo.translate(0,.27,-.775);
+  const hull=new T.Mesh(hullGeo,hullMat);g.add(hull);
+  // front glacis, driver's plate and transmission access details
+  const glacis=box(g,1.35,.86,0,.48,.12,1.48,edgeMat);glacis.rotation.z=-.42;
+  box(g,1.55,.99,-.42,.23,.22,.28,hullMat);
+  box(g,1.55,.99,.42,.23,.22,.28,hullMat);
+  // engine deck and rear exhaust housings
+  box(g,-1.18,1.04,0,.85,.13,1.25,hullMat);
+  for(const side of [-1,1]){
+   const exhaust=box(g,-1.65,.78,side*.48,.24,.42,.24,shadowMat);
+   const cap=new T.Mesh(new T.CylinderGeometry(.105,.105,.08,14),metalMat);cap.position.set(-1.67,.99,side*.48);g.add(cap);
+   for(let j=0;j<4;j++)box(g,-1.35+j*.16,1.12,side*.35,.045,.025,.42,metalMat);
+  }
+  // turret ring, cast turret with rounded polygon profile, mantlet and long 8.8 cm gun
+  const turret=new T.Group();turret.position.set(-.05,1.12,0);g.add(turret);
+  const ring=new T.Mesh(new T.CylinderGeometry(.91,.94,.18,32),metalMat);ring.position.y=.08;turret.add(ring);
+  const turretBody=new T.Mesh(new T.CylinderGeometry(.83,.9,.57,12,1),hullMat);
+  turretBody.position.y=.39;turretBody.scale.set(1.12,1,1.0);turret.add(turretBody);
+  const roof=new T.Mesh(new T.CylinderGeometry(.78,.82,.10,12),edgeMat);roof.position.y=.72;turret.add(roof);
+  // thick gun mantlet and stepped barrel
+  const mantlet=new T.Mesh(new T.CylinderGeometry(.31,.34,.48,18),hullMat);mantlet.rotation.z=Math.PI/2;mantlet.position.set(.82,.48,0);turret.add(mantlet);
+  cylinder(turret,1.35,.48,0,.095,.105,2.65,metalMat,'x',18);
+  cylinder(turret,2.68,.48,0,.14,.14,.34,shadowMat,'x',18);
+  cylinder(turret,2.68,.48,0,.055,.055,.36,metalMat,'x',18);
+  // commander's cupola, hatch, periscope and turret roof fittings
+  const cupola=new T.Mesh(new T.CylinderGeometry(.27,.3,.22,16),edgeMat);cupola.position.set(-.42,.83,-.18);turret.add(cupola);
+  const cupolaRoof=new T.Mesh(new T.CylinderGeometry(.25,.25,.07,16),hullMat);cupolaRoof.position.set(-.42,.98,-.18);turret.add(cupolaRoof);
+  const hatch=new T.Mesh(new T.CylinderGeometry(.23,.23,.055,16),metalMat);hatch.position.set(-.42,1.03,-.18);turret.add(hatch);
+  for(let i=0;i<6;i++){const per=box(turret,-.42+Math.cos(i*Math.PI/3)*.25,.87,-.18+Math.sin(i*Math.PI/3)*.25,.07,.07,.07,glass);per.rotation.y=i*Math.PI/3;}
+  const roofHatch=new T.Mesh(new T.CylinderGeometry(.19,.19,.06,16),metalMat);roofHatch.position.set(-.05,.81,.43);turret.add(roofHatch);
+  // spare track links and tool clamps on the hull sides
+  for(const side of [-1,1]){
+   for(let i=0;i<3;i++){const spare=box(g,-.65+i*.28,.83,side*.83,.23,.11,.055,metalMat);spare.rotation.z=.08;}
+   box(g,-.95,.91,side*.82,.72,.045,.045,shadowMat);
+  }
+  // subtle panel seams and front lamps
+  for(const side of [-1,1]){
+   const lamp=new T.Mesh(new T.CylinderGeometry(.075,.075,.08,12),glass);lamp.rotation.x=Math.PI/2;lamp.position.set(1.68,.91,side*.57);g.add(lamp);
+   box(g,1.67,.78,side*.59,.12,.06,.12,metalMat);
+  }
   g.userData.turret=turret;return g;
  }
  const tigerA=buildTiger(-4.3,.5,-.12),tigerB=buildTiger(4.4,-1.0,Math.PI+.10);
