@@ -544,6 +544,57 @@ tbody tr:hover{background:#1a2b3c!important}
 .nav button:focus-visible{outline:2px solid #70d5cb;outline-offset:2px}
 
 
+
+/* ===== WORLD AT ARMS ADMIN: COMPLETE PAGE DESIGN SYSTEM ===== */
+:root{--accent-cyan:#59d5cf;--accent-violet:#a58ce9;--accent-blue:#67b8ef;--accent-green:#68c99d;--accent-gold:#e0bb70;--accent-red:#ed7d89;--accent-slate:#9aafc4;--accent-pink:#e68ac1}
+#pageContent{min-width:0}.admin-page-shell{--page-accent:var(--accent-blue);animation:adminPageIn .32s ease both}
+@keyframes adminPageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page-hero{position:relative;overflow:hidden;margin:0 0 23px;padding:20px 22px 18px;border:1px solid color-mix(in srgb,var(--page-accent) 32%,#263b55);border-radius:19px;background:linear-gradient(112deg,color-mix(in srgb,var(--page-accent) 13%,#122238),#101d30 58%,#14263a);box-shadow:0 13px 35px #0003}
+.page-hero:after{content:"";position:absolute;width:270px;height:270px;border:1px solid color-mix(in srgb,var(--page-accent) 17%,transparent);border-radius:50%;left:-105px;top:-155px;box-shadow:0 0 0 28px color-mix(in srgb,var(--page-accent) 4%,transparent),0 0 0 58px color-mix(in srgb,var(--page-accent) 3%,transparent);pointer-events:none}
+.page-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.page-crumb{font-size:10px;letter-spacing:.08em;color:#9eb4c9}.page-crumb i{font-style:normal;color:var(--page-accent);padding:0 7px}
+.page-live{font-size:9px;letter-spacing:.1em;color:#8da5ba;display:flex;align-items:center;gap:7px}.page-live i{width:6px;height:6px;border-radius:50%;background:var(--page-accent);box-shadow:0 0 10px var(--page-accent)}
+.page-hero-main{position:relative;z-index:1;display:flex;align-items:center;gap:15px;min-width:0}
+.page-icon{width:54px;height:54px;flex:0 0 54px;border-radius:16px;display:grid;place-items:center;font-size:25px;color:var(--page-accent);background:color-mix(in srgb,var(--page-accent) 12%,#14253a);border:1px solid color-mix(in srgb,var(--page-accent) 30%,#273c53);box-shadow:inset 0 1px #ffffff12}
+.page-heading{min-width:0;flex:1}.page-heading>span{font-size:10px;color:var(--page-accent);font-weight:800}.page-heading h2{margin:4px 0 5px;color:#f0f6fc;font-size:20px;font-weight:850}.page-heading p{margin:0;color:#91a8bd;font-size:11px;line-height:1.8}
+.page-back{position:relative;z-index:2;display:flex;align-items:center;gap:7px;border:1px solid #38536b;background:#172b40;color:#c5d8e8;border-radius:11px;padding:10px 12px;font-size:10px;white-space:nowrap;cursor:pointer}
+.page-back:hover{border-color:var(--page-accent);color:#fff;background:color-mix(in srgb,var(--page-accent) 12%,#172b40)}
+.page-hero-line{height:2px;margin-top:18px;background:linear-gradient(90deg,var(--page-accent),transparent 65%);opacity:.7}
+.admin-page-content{display:grid;gap:17px}
+.admin-page-content>.stats{margin:0 0 2px;gap:12px}
+.admin-page-content>.stats .stat{position:relative;overflow:hidden;border-radius:15px!important;padding:16px 17px!important;background:linear-gradient(145deg,#172b41,#101d30)!important}
+.admin-page-content>.stats .stat:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--page-accent);opacity:.65}
+.admin-page-content>.panel{border-radius:17px!important;padding:19px!important;background:linear-gradient(145deg,#15263b,#101c2d 80%)!important;border:1px solid #2b435c!important;box-shadow:0 10px 28px #0002!important;min-width:0}
+.admin-page-content>.panel .panel-head{display:flex;align-items:center;gap:12px;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid #263d54}
+.admin-page-content>.panel .panel-head h2{font-size:14px;font-weight:850;color:#e8f1fa}
+.admin-page-content>.panel .panel-head h2:before{content:"";display:inline-block;width:4px;height:16px;border-radius:4px;background:var(--page-accent);margin-left:9px;vertical-align:-3px}
+.admin-page-content .table-wrap{border:1px solid #263d54;border-radius:12px;overflow:auto;background:#0d1929}
+.admin-page-content table{border-collapse:separate;border-spacing:0;width:100%;min-width:620px}
+.admin-page-content th{position:sticky;top:0;background:#1a2e44!important;color:#b9cddd!important;font-size:10px;font-weight:800;padding:12px 11px;border-bottom:1px solid #34516a!important;white-space:nowrap}
+.admin-page-content td{padding:11px;border-bottom:1px solid #20354a!important;color:#d0dce8;font-size:11px;vertical-align:middle}
+.admin-page-content tbody tr:last-child td{border-bottom:0!important}
+.admin-page-content tbody tr:nth-child(even){background:#ffffff03}
+.admin-page-content tbody tr:hover{background:color-mix(in srgb,var(--page-accent) 7%,#142338)!important}
+.admin-page-content .field{margin-bottom:13px}
+.admin-page-content .field label{display:block;color:#a9bfd2;font-size:10px;font-weight:750;margin:0 0 7px}
+.admin-page-content input:not([type=file]),.admin-page-content select,.admin-page-content textarea{width:100%;border:1px solid #2b455e!important;border-radius:10px!important;background:#0c1929!important;color:#e8f1fa!important;padding:11px 12px!important;font-size:11px;outline:none;transition:border-color .18s,box-shadow .18s}
+.admin-page-content input:focus,.admin-page-content select:focus,.admin-page-content textarea:focus{border-color:var(--page-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--page-accent) 13%,transparent)!important}
+.admin-page-content textarea{resize:vertical;line-height:1.8}
+.admin-page-content .btn{border-radius:10px!important;padding:9px 13px!important;font-size:10px;font-weight:750;transition:transform .16s,border-color .16s,background .16s}
+.admin-page-content .btn:hover{transform:translateY(-1px);border-color:var(--page-accent)!important}
+.admin-page-content .btn.primary{background:linear-gradient(110deg,color-mix(in srgb,var(--page-accent) 65%,#1a3850),color-mix(in srgb,var(--page-accent) 42%,#183047))!important;border:1px solid color-mix(in srgb,var(--page-accent) 55%,#31506a)!important;color:#fff!important}
+.admin-page-content .notice{border:1px solid color-mix(in srgb,var(--page-accent) 25%,#2b4056);background:color-mix(in srgb,var(--page-accent) 7%,#101e30);border-radius:11px;padding:12px 14px;color:#b7c9d9;font-size:11px;line-height:1.9;margin-bottom:14px}
+.admin-page-content .actions{gap:6px;flex-wrap:wrap}
+.admin-page-content .pill{border-radius:20px;padding:4px 9px;font-size:9px}
+.admin-page-content .country-admin-grid{gap:13px}
+.admin-page-content .country-admin-card{border:1px solid #2a435c;border-radius:15px;background:linear-gradient(145deg,#172b41,#101d30);box-shadow:0 8px 20px #0002;overflow:hidden}
+.admin-page-content .country-admin-card:hover{border-color:var(--page-accent);transform:translateY(-2px)}
+.admin-page-content .empty{padding:28px!important;color:#8198ad!important;text-align:center}
+.admin-page-content .grid2{gap:13px}
+.admin-page-content .toolbar{display:flex;gap:7px;flex-wrap:wrap}
+.page-accent-cyan{--page-accent:var(--accent-cyan)}.page-accent-violet{--page-accent:var(--accent-violet)}.page-accent-blue{--page-accent:var(--accent-blue)}.page-accent-green{--page-accent:var(--accent-green)}.page-accent-gold{--page-accent:var(--accent-gold)}.page-accent-red{--page-accent:var(--accent-red)}.page-accent-slate{--page-accent:var(--accent-slate)}.page-accent-pink{--page-accent:var(--accent-pink)}
+@media(max-width:700px){.page-hero{padding:15px}.page-hero-main{flex-wrap:wrap}.page-heading h2{font-size:17px}.page-back{margin-right:69px}.page-live{font-size:8px}.admin-page-content>.panel{padding:13px!important}.admin-page-content>.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 
 <style id="waa-glass-command-mix-20261211">
@@ -1232,7 +1283,38 @@ if(page==='gifts'){
   html+=panel('اقدامات مدیران',tableHTML(['نوع','شرح','جهان','کشور','شناسه مدیر','زمان'],logs.slice(0,100).map(x=>`<tr><td>${esc(x.event_type)}</td><td>${esc(x.description)}</td><td>${esc(x.world_name||worldName(x.world_id))}</td><td>${esc(x.country_name||countryName(x.country_id))}</td><td dir="ltr">${esc(x.admin_id||'—')}</td><td>${date(x.created_at)}</td></tr>`)));
   html+=panel('آخرین حضور کاربران',tableHTML(['آیدی تلگرام','یوزرنیم','IP ثبت‌شده','آخرین حضور','نسخه قوانین'],privacy.map(x=>`<tr><td dir="ltr">${esc(x.telegram_id)}</td><td>${esc(x.telegram_username||'—')}</td><td dir="ltr">${esc(x.ip_address||'—')}</td><td>${date(x.last_seen_at)}</td><td>${esc(x.policy_version||'—')}</td></tr>`)));
  }
- $('#pageContent').innerHTML=html;
+
+ const pageDesign={
+  worlds:['🌍','جهان و عملیات','cyan','group-worlds','فرماندهی و مدیریت سناریوهای جهان'],
+  wars:['⚔️','جهان و عملیات','red','group-worlds','مدیریت درگیری‌ها و مأموریت‌های فعال'],
+  resolutions:['📜','جهان و عملیات','violet','group-worlds','تصمیم‌ها و قطعنامه‌های هر جهان'],
+  statistics:['📊','جهان و عملیات','blue','group-worlds','نمای کلی عملکرد و شاخص‌های بازی'],
+  logs:['🕘','جهان و عملیات','slate','group-worlds','ردیابی رویدادها و تغییرات ثبت‌شده'],
+  countries:['🏳️','کشورها و منابع','green','group-countries','مالکیت، وضعیت و مدیریت کشورها'],
+  resources:['⛏️','کشورها و منابع','gold','group-countries','منابع و موجودی کشورها'],
+  army:['🛡️','کشورها و منابع','red','group-countries','توان نظامی و دارایی‌های کشورها'],
+  players:['👥','پلیرها و ارتباطات','blue','group-players','فرماندهان و وضعیت حضور در جهان‌ها'],
+  userInfo:['🪪','پلیرها و ارتباطات','violet','group-players','شناسه‌ها و اطلاعات حساب بازیکنان'],
+  messages:['✉️','پلیرها و ارتباطات','cyan','group-players','ارتباطات و پیام‌های درون بازی'],
+  gifts:['🎁','پلیرها و ارتباطات','gold','group-players','ارسال پاداش و دارایی به فرماندهان'],
+  music:['♫','پلیرها و ارتباطات','pink','group-players','مدیریت موسیقی منتشرشده در بازی'],
+  warnings:['⚑','نظارت و امنیت','red','group-warnings','رسیدگی و پیگیری اخطارهای بازی'],
+  adminMessages:['🎖️','نظارت و امنیت','violet','group-warnings','اطلاعیه‌ها و پیام‌های رسمی مدیریت'],
+  security:['🔐','نظارت و امنیت','slate','group-warnings','کنترل دسترسی و سوابق امنیتی'],
+  paidCountries:['💎','اقتصاد و خریدها','gold','group-prices','سطح دسترسی و ارزش‌گذاری کشورها'],
+  purchases:['🧾','اقتصاد و خریدها','green','group-prices','بررسی و تعیین تکلیف درخواست‌های خرید'],
+  economy:['💰','اقتصاد و خریدها','cyan','group-prices','موجودی‌ها و سوابق تراکنش‌ها'],
+  settings:['⚙️','سامانه','slate','dashboard','پیکربندی عمومی و قوانین اجرایی بازی']
+ };
+ const design=pageDesign[page]||['◈','مرکز مدیریت','blue','dashboard','ابزارهای مدیریتی بازی'];
+ const groupPage=design[3],groupLabel=design[1],accent=design[2];
+ const parentTitle=titles[groupPage]?.[0]||'اتاق فرمان مرکزی';
+ const pageHeading=titles[page]?.[0]||'مدیریت';
+ const pageDescription=titles[page]?.[1]||design[4];
+ const backButton=groupPage==='dashboard'?'dashboard':groupPage;
+ const pageFrame='<section class="page-hero page-accent-'+accent+'"><div class="page-hero-top"><span class="page-crumb">WORLD AT ARMS <i>/</i> '+esc(groupLabel)+'</span><span class="page-live"><i></i> COMMAND INTERFACE</span></div><div class="page-hero-main"><div class="page-icon">'+design[0]+'</div><div class="page-heading"><span>'+esc(groupLabel)+'</span><h2>'+esc(pageHeading)+'</h2><p>'+esc(pageDescription)+'</p></div><button class="page-back" data-page-back="'+backButton+'">← <span>بازگشت به '+esc(parentTitle)+'</span></button></div><div class="page-hero-line"></div></section>';
+ $('#pageContent').innerHTML='<div class="admin-page-shell" data-admin-page="'+page+'" style="--page-accent:var(--accent-'+accent+')">'+pageFrame+'<div class="admin-page-content">'+html+'</div></div>';
+ const pageBack=$('[data-page-back]');if(pageBack)pageBack.onclick=()=>navigate(pageBack.dataset.pageBack).catch(fail);
  bindPageEvents(page);
  }catch(error){
   console.error('Admin page load failed:',page,error);
