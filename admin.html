@@ -661,7 +661,25 @@ body:after{
 .paid-country-tier.premium{border-color:#e3c36f;background:linear-gradient(120deg,#65471c,#c69b42);color:#fff3cc}
 .paid-country-tier.premium_plus{border-color:#9bdcff;background:linear-gradient(120deg,#365c7c,#a8d9f3);color:#102d45}
 .paid-country-row{border-radius:16px}
-</style></head>
+</style><style id="ww-command-redesign">
+:root{--cmd-cyan:#54e8ff;--cmd-violet:#a78bfa;--cmd-blue:#5ca9ff;--cmd-red:#ff729e;--cmd-gold:#f6cb72}
+.command-welcome{position:relative;overflow:hidden;padding:26px 28px;margin:2px 0 20px;border:1px solid #6c83c977;border-radius:22px;background:linear-gradient(112deg,#121d3c,#1b2450 48%,#102e48);box-shadow:0 15px 40px #0005}
+.command-welcome:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #71dfff33;border-radius:50%;left:-55px;top:-130px;box-shadow:0 0 0 18px #71dfff09,0 0 0 38px #71dfff07}
+.command-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#75ddff}.command-welcome h2{font-size:23px;margin:8px 0 5px;color:#f4f6ff}.command-welcome p{font-size:12px;color:#aab8df;margin:0}
+.command-rule{display:flex;align-items:center;gap:12px;margin-top:19px;color:#7f91bd;font-size:9px;letter-spacing:1.6px}.command-rule i{height:1px;flex:1;background:linear-gradient(90deg,#6f78ff88,#5de5ff22)}
+.command-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.command-card{--accent:var(--cmd-cyan);position:relative;isolation:isolate;overflow:hidden;min-height:180px;padding:20px 19px 16px;border:1px solid color-mix(in srgb,var(--accent) 55%,#fff 4%);border-radius:27px;background:linear-gradient(145deg,#172448,#101a35 62%,#122b43);color:#f2f5ff;text-align:right;display:flex;flex-direction:column;align-items:flex-start;gap:8px;box-shadow:0 12px 30px #0004,inset 0 0 25px color-mix(in srgb,var(--accent) 8%,transparent);transition:.22s}
+.command-card:before{content:"";position:absolute;z-index:-1;width:155px;height:155px;left:-42px;top:-65px;border-radius:50%;background:var(--accent);opacity:.14;filter:blur(24px)}
+.command-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 16px 38px #0006,0 0 22px color-mix(in srgb,var(--accent) 22%,transparent)}
+.command-card.cyan{--accent:var(--cmd-cyan)}.command-card.violet{--accent:var(--cmd-violet)}.command-card.blue{--accent:var(--cmd-blue)}.command-card.red{--accent:var(--cmd-red)}.command-card.gold{--accent:var(--cmd-gold)}
+.command-index{position:absolute;left:17px;top:15px;font-size:10px;color:var(--accent);font-weight:900}.command-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#17284b;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);font-size:24px}
+.command-card strong{font-size:16px;font-weight:900;color:#f4f6ff;line-height:1.7}.command-card small{font-size:10px;color:#aebbdc;line-height:1.8}
+.command-enter{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--accent) 25%,transparent);font-size:10px;color:var(--accent);font-weight:800}.command-enter b{font-size:18px}
+.command-welcome.compact{padding:20px 23px}.command-welcome.compact h2{font-size:19px}.command-back{margin-top:14px!important}.command-grid.subgrid .command-card{min-height:160px}
+@media(max-width:850px){.command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.command-card{min-height:168px;padding:17px;border-radius:23px}}
+@media(max-width:480px){.command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.command-card{min-height:164px;padding:13px;border-radius:20px}.command-card strong{font-size:13px}.command-card small{font-size:9px}.command-icon{width:41px;height:41px;font-size:21px}.command-welcome{padding:20px}.command-welcome h2{font-size:19px}}
+</style>
+</head>
 <body>
 <canvas id="space"></canvas>
 <div class="orb one"></div><div class="orb two"></div>
@@ -683,28 +701,13 @@ body:after{
  <aside class="side" id="sidebar">
   <div class="brand"><div class="logo">W</div><div><strong>WorldInWar</strong><small>SUPREME COMMAND</small></div></div>
   <nav class="nav" id="nav">
-   <button class="active" data-page="dashboard"><span>◈</span>داشبورد مرکزی</button>
-   <button data-page="worlds"><span>🌐</span>جهان‌ها</button>
-   <button data-page="countries"><span>🏳</span>کشورها</button>
-   <button data-page="paidCountries"><span>💎</span>مدیریت کشور های پولی</button>
-   <button data-page="gifts"><span>🎁</span>هدایا</button>
-   <button data-page="army"><span>🚀</span>ارتش</button>
-   <button data-page="resources"><span>⚙</span>مدیریت منابع</button>
-   <button data-page="players"><span>👤</span>بازیکنان</button>
-   <button data-page="userInfo"><span>🪪</span>اطلاعات کاربران</button>
-   <button data-page="purchases"><span>💳</span>درخواست خرید</button>
-   <button data-page="economy"><span>◉</span>اقتصاد و تراکنش‌ها</button>
-   <button data-page="messages"><span>✉</span>مرکز پیام‌ها</button>
-   <button data-page="music"><span>♪</span>مدیریت موسیقی</button>
-   <button data-page="warnings"><span>⚑</span>اخطارها</button>
-   <button data-page="adminMessages"><span>🎖</span>پیام مدیریت</button>
-   <button data-page="resolutions"><span>▤</span>قطعنامه‌ها</button>
-   <button data-page="logs"><span>◷</span>گزارش فعالیت</button>
-   <button data-page="wars"><span>⚔</span>مدیریت جنگ‌ها</button>
-   <button data-page="settings"><span>☷</span>تنظیمات سامانه</button>
-   <button data-page="statistics"><span>▥</span>آمار و تحلیل</button>
-   <button data-page="security"><span>🛡</span>امنیت و نظارت</button>
-  </nav>
+<button class="active" data-page="dashboard"><span>⌂</span>اتاق فرمان</button>
+<button data-page="group-worlds"><span>🌍</span>مدیریت جهان‌ها</button>
+<button data-page="group-countries"><span>🏳</span>مدیریت کشورها</button>
+<button data-page="group-players"><span>👤</span>مدیریت پلیرها</button>
+<button data-page="group-warnings"><span>⚑</span>مدیریت اخطارها</button>
+<button data-page="group-prices"><span>💠</span>ارزش و قیمت کشورها</button>
+</nav>
   <div class="side-foot">
    <button class="btn" id="logoutBtn" style="width:100%">خروج امن از پنل</button>
    <p class="muted" style="text-align:center;margin-top:12px">ADMIN ACCESS · VERIFIED</p>
@@ -792,7 +795,12 @@ $('#nav').addEventListener('click',e=>{
 });
 
 const titles={
- dashboard:['داشبورد مرکزی','وضعیت کلی جهان‌ها و سامانه'],
+ dashboard:['اتاق فرمان مرکزی','مرکز مدیریت عملیات World at arms'],
+ 'group-worlds':['مدیریت جهان‌ها','فرماندهی جهان‌ها، جنگ‌ها و سناریوها'],
+ 'group-countries':['مدیریت کشورها','مدیریت کشورها، منابع و نیروها'],
+ 'group-players':['مدیریت پلیرها','مدیریت حساب‌ها و ارتباط با فرماندهان'],
+ 'group-warnings':['مدیریت اخطارها','نظارت انضباطی و پیام‌های رسمی'],
+ 'group-prices':['ارزش و قیمت کشورها','مدیریت قیمت‌گذاری، خرید و اقتصاد'],
  worlds:['مدیریت جهان‌ها','ساخت، ویرایش، ریست و حذف جهان'],
  countries:['مدیریت کشورها','مالکیت، وضعیت و اقتصاد کشورها'],
  paidCountries:['مدیریت کشور های پولی','فهرست سراسری کشورها؛ هر کشور فقط یک بار، مستقل از تعداد ورلدها'],
@@ -859,7 +867,29 @@ async function renderPage(page){
  $('#pageContent').innerHTML='<div class="loading">در حال دریافت اطلاعات...</div>';
  try{
  await loadBase();let html='';
- if(page==='dashboard'){
+ const commandGroups={
+'group-worlds':{title:'فرماندهی جهان‌ها',desc:'جهان‌ها و سناریوهای جنگ جهانی دوم',items:[['worlds','🌍','جهان‌ها','ساخت، ویرایش و کنترل جهان‌ها'],['wars','⚔️','جنگ‌ها','مدیریت جنگ‌ها و مأموریت‌ها'],['resolutions','📜','قطعنامه‌ها','تصمیم‌ها و قطعنامه‌های جهان‌ها'],['statistics','📊','آمار و تحلیل','بررسی وضعیت و عملکرد جهان‌ها'],['logs','🕘','گزارش فعالیت','ردیابی عملیات ثبت‌شده']]},
+'group-countries':{title:'فرماندهی کشورها',desc:'مدیریت سرزمین‌ها، منابع و توان نظامی',items:[['countries','🏳️','کشورها','وضعیت، مالکیت و فرمانروایان'],['resources','⛏️','منابع','نفت، آهن، اورانیوم، غذا و نیروی انسانی'],['army','🛡️','ارتش','تجهیزات و توان نظامی کشورها'],['gifts','🎁','هدایا','ارسال پاداش به فرماندهان']]},
+'group-players':{title:'مدیریت پلیرها',desc:'فرماندهان، حساب‌ها و ارتباطات بازی',items:[['players','👤','بازیکنان','فهرست پلیرهای فعال و ثبت‌شده'],['userInfo','🪪','اطلاعات کاربران','شناسه‌ها و اطلاعات حساب‌ها'],['messages','✉️','مرکز پیام‌ها','پیام‌های درون بازی'],['music','🎵','موسیقی بازی','مدیریت موسیقی قابل پخش']]},
+'group-warnings':{title:'مرکز نظارت و اخطارها',desc:'رسیدگی به تخلفات و اطلاعیه‌های ستاد فرماندهی',items:[['warnings','⚑','اخطارها','صدور و پیگیری اخطارهای رسمی'],['adminMessages','🎖️','پیام مدیریت','ارسال پیام رسمی به فرماندهان'],['security','🛡️','امنیت و نظارت','بررسی فعالیت‌های حساس'],['settings','⚙️','تنظیمات سامانه','پیکربندی عمومی سامانه']]},
+'group-prices':{title:'مدیریت ارزش و قیمت کشورها',desc:'قیمت‌گذاری، تراکنش‌ها و درخواست‌های خرید',items:[['paidCountries','💎','ارزش و رتبه کشورها','FREE، Premium و Premium Plus'],['purchases','🧾','درخواست‌های خرید','بررسی و تصمیم‌گیری درخواست‌ها'],['economy','💰','اقتصاد و تراکنش‌ها','موجودی‌ها و سوابق مالی']]}
+};
+if(page==='dashboard'){
+const cards=[['group-worlds','🌍','مدیریت جهان‌ها','کنترل جهان‌ها، جنگ‌ها و سناریوهای تاریخی','cyan'],['group-countries','🏳️','مدیریت کشورها','کشورها، منابع و توان نظامی','violet'],['group-players','👤','مدیریت پلیرها','فرماندهان، حساب‌ها و ارتباطات','blue'],['group-warnings','⚑','مدیریت اخطارها','نظارت، اخطارها و پیام‌های رسمی','red'],['group-prices','💠','مدیریت ارزش و قیمت کشورها','رتبه‌بندی، قیمت و اقتصاد کشورها','gold']];
+html='<section class="command-welcome"><div class="command-kicker">WORLD AT ARMS · 1939—1945</div><h2>ستاد فرماندهی کل</h2><p>بخش موردنظر را برای ورود به مرکز مدیریت انتخاب کنید.</p><div class="command-rule"><span>WAR ROOM</span><i></i><span>ADMIN CONTROL</span></div></section><div class="command-grid">'+cards.map((x,i)=>'<button class="command-card '+x[4]+'" data-command-group="'+x[0]+'"><span class="command-index">0'+(i+1)+'</span><span class="command-icon">'+x[1]+'</span><strong>'+x[2]+'</strong><small>'+x[3]+'</small><span class="command-enter">ورود به بخش <b>←</b></span></button>').join('')+'</div>';
+}
+if(commandGroups[page]){
+const group=commandGroups[page];
+html='<section class="command-welcome compact"><div class="command-kicker">SUPREME COMMAND · '+page.replace('group-','').toUpperCase()+'</div><h2>'+group.title+'</h2><p>'+group.desc+'</p><button class="btn command-back" data-command-home>← بازگشت به اتاق فرمان</button></section><div class="command-grid subgrid">'+group.items.map((x,i)=>'<button class="command-card '+['cyan','violet','blue','gold','red'][i%5]+'" data-open-page="'+x[0]+'"><span class="command-index">0'+(i+1)+'</span><span class="command-icon">'+x[1]+'</span><strong>'+x[2]+'</strong><small>'+x[3]+'</small><span class="command-enter">باز کردن <b>←</b></span></button>').join('')+'</div>';
+}
+if(page==='dashboard'||commandGroups[page]){
+$('#pageContent').innerHTML=html;
+document.querySelectorAll('[data-command-group]').forEach(b=>b.onclick=()=>navigate(b.dataset.commandGroup).catch(fail));
+document.querySelectorAll('[data-open-page]').forEach(b=>b.onclick=()=>navigate(b.dataset.openPage).catch(fail));
+const back=$('[data-command-home]');if(back)back.onclick=()=>navigate('dashboard').catch(fail);
+return;
+}
+if(false){
   const [pr,wa,msg,logs,tx,res]=await Promise.all([
    table('purchase_requests'),table('admin_warnings'),table('game_messages'),
    table('activity_logs'),table('wallet_transactions'),table('resolutions')
