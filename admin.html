@@ -630,7 +630,7 @@ body:after{
 .orb{width:440px;height:440px;filter:blur(115px)!important;opacity:.24!important}
 .orb.one{background:#318dff!important}
 .orb.two{background:#9864ff!important}
-#app,#loginView{position:relative;z-index:1}
+#app,#loginView{position:relative;z-index:2}
 #app,#app .main,#app #pageContent{background:transparent!important}
 #app .side{
  background:linear-gradient(165deg,rgba(12,21,43,.83),rgba(8,13,31,.72))!important;
@@ -854,7 +854,7 @@ body:before{
   radial-gradient(ellipse at 85% 72%,rgba(120,87,52,.16),transparent 40%),
   linear-gradient(145deg,#080d12 0%,#111b1c 52%,#0a1114 100%)!important;
 }
-#space{position:fixed;inset:0;z-index:-2!important;pointer-events:none;opacity:.72}
+#space{position:fixed;inset:0;z-index:0!important;pointer-events:none;opacity:.92!important;mix-blend-mode:screen}
 .orb{opacity:.13!important;filter:blur(115px)!important}
 .orb.one{background:#8caa91!important}.orb.two{background:#b18a57!important}
 #app,#loginView{position:relative;z-index:1}
@@ -2189,69 +2189,99 @@ function bindPageEvents(page){
 }
 
 /* =========================
-   WWII OPERATIONS ROOM BACKGROUND
-   Lightweight map grid, radar sweep and moving convoy markers
+   WWII LIVE THEATER BACKGROUND
+   Moving cloud layers, aircraft silhouettes, searchlights and distant convoy
 ========================= */
 (function(){
  const canvas=document.getElementById('space');
  if(!canvas||!canvas.getContext)return;
- const ctx=canvas.getContext('2d');
- if(!ctx)return;
- let width=0,height=0,dpr=1,raf=0,last=0,angle=0;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ let w=0,h=0,dpr=1,raf=0,last=0,t=0;
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const blips=Array.from({length:22},(_,i)=>({a:(i/22)*Math.PI*2,r:.18+Math.random()*.32,p:Math.random()*6}));
- const routes=Array.from({length:7},(_,i)=>({x1:.08+Math.random()*.78,y1:.12+Math.random()*.7,x2:.12+Math.random()*.78,y2:.12+Math.random()*.7,phase:Math.random()*6}));
+ const clouds=Array.from({length:13},(_,i)=>({x:Math.random()*1.5-.2,y:.08+Math.random()*.54,s:.55+Math.random()*1.35,v:.003+Math.random()*.009,a:.035+Math.random()*.045}));
+ const planes=Array.from({length:5},(_,i)=>({x:Math.random(),y:.12+Math.random()*.43,s:.42+Math.random()*.45,v:.012+Math.random()*.018,dir:i%2?1:-1,alpha:.15+Math.random()*.13}));
+ const ships=Array.from({length:3},(_,i)=>({x:.12+i*.38,y:.83+(Math.random()-.5)*.045,s:.7+Math.random()*.5,v:.002+Math.random()*.003}));
+ const beams=[{x:.16,a:-.2,v:.055},{x:.83,a:2.7,v:-.045}];
  function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,1.5);
-  width=window.innerWidth;height=window.innerHeight;
-  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-  canvas.style.width=width+'px';canvas.style.height=height+'px';
+  dpr=Math.min(window.devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  canvas.style.width=w+'px';canvas.style.height=h+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
  }
- function line(x1,y1,x2,y2,alpha){
-  ctx.strokeStyle='rgba(102,169,177,'+alpha+')';ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ function plane(x,y,size,dir,alpha){
+  ctx.save();ctx.translate(x,y);ctx.scale(size*dir,size);
+  ctx.fillStyle='rgba(8,13,15,'+alpha+')';
+  ctx.beginPath();
+  ctx.moveTo(-34,0);ctx.lineTo(-13,-3);ctx.lineTo(-4,-17);ctx.lineTo(2,-18);
+  ctx.lineTo(0,-4);ctx.lineTo(22,-1);ctx.lineTo(34,0);ctx.lineTo(22,2);
+  ctx.lineTo(0,4);ctx.lineTo(3,14);ctx.lineTo(-2,14);ctx.lineTo(-13,3);ctx.closePath();ctx.fill();
+  ctx.restore();
+ }
+ function ship(x,y,size,alpha){
+  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+  ctx.fillStyle='rgba(7,13,15,'+alpha+')';
+  ctx.beginPath();ctx.moveTo(-48,0);ctx.lineTo(42,0);ctx.lineTo(31,9);ctx.lineTo(-34,9);ctx.closePath();ctx.fill();
+  ctx.fillRect(-12,-9,24,9);ctx.fillRect(-4,-16,10,7);ctx.fillRect(7,-13,3,4);
+  ctx.restore();
+ }
+ function cloud(c,offset){
+  const x=c.x*w+offset,y=c.y*h,scale=c.s;
+  ctx.fillStyle='rgba(3,9,12,'+c.a+')';
+  ctx.beginPath();ctx.ellipse(x,y,150*scale,26*scale,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x-65*scale,y+7*scale,75*scale,19*scale,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x+72*scale,y+4*scale,92*scale,21*scale,0,0,Math.PI*2);ctx.fill();
  }
  function draw(now){
   if(document.hidden){raf=0;return;}
   if(!last)last=now;
-  const dt=Math.min((now-last)/1000,.05);last=now;
-  if(!reduced)angle=(angle+dt*.22)%(Math.PI*2);
-  ctx.clearRect(0,0,width,height);
-  const step=58;
-  ctx.strokeStyle='rgba(118,169,161,.075)';ctx.lineWidth=1;
-  for(let x=0;x<width;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
-  for(let y=0;y<height;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
-  const cx=width*.78,cy=height*.55,rad=Math.min(width,height)*.31;
-  ctx.strokeStyle='rgba(119,185,164,.18)';ctx.lineWidth=1;
-  for(let k=1;k<=4;k++){ctx.beginPath();ctx.arc(cx,cy,rad*k/4,0,Math.PI*2);ctx.stroke();}
-  line(cx-rad,cy,cx+rad,cy,.16);line(cx,cy-rad,cx,cy+rad,.16);
-  if(!reduced){
-   const grad=ctx.createConicalGradient?null:null;
-   ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
-   const beam=ctx.createLinearGradient(0,0,rad,0);
-   beam.addColorStop(0,'rgba(108,192,160,.16)');beam.addColorStop(1,'rgba(108,192,160,0)');
-   ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,rad,-.42,.02);ctx.closePath();ctx.fill();ctx.restore();
-  }
-  blips.forEach((b,i)=>{
-   const a=b.a+angle*.18,rr=rad*b.r,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
-   const pulse=.5+.5*Math.sin(now*.0015+b.p);
-   ctx.fillStyle='rgba(218,184,111,'+(.35+pulse*.45)+')';
-   ctx.beginPath();ctx.arc(x,y,1.5+pulse*1.5,0,Math.PI*2);ctx.fill();
+  const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
+  ctx.clearRect(0,0,w,h);
+  const sky=ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'rgba(9,17,22,.20)');sky.addColorStop(.58,'rgba(17,26,27,.13)');sky.addColorStop(1,'rgba(5,12,14,.58)');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+  // Distant storm-cloud banks drifting across the theater
+  clouds.forEach(c=>{const span=w+420,off=((t*c.v*1000)%(span))-210;cloud(c,off);});
+  // Muted horizon glow and moving searchlights
+  const glow=ctx.createRadialGradient(w*.52,h*.72,5,w*.52,h*.72,Math.max(w,h)*.6);
+  glow.addColorStop(0,'rgba(174,139,82,.10)');glow.addColorStop(1,'rgba(174,139,82,0)');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  beams.forEach(b=>{
+   b.a+=b.v*dt;
+   const x=b.x*w,y=h*.92;
+   ctx.save();ctx.translate(x,y);ctx.rotate(b.a);
+   const g=ctx.createLinearGradient(0,0,0,-h*.95);
+   g.addColorStop(0,'rgba(207,190,143,.12)');g.addColorStop(1,'rgba(207,190,143,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(-w*.16,-h);ctx.lineTo(w*.16,-h);ctx.lineTo(7,0);ctx.closePath();ctx.fill();ctx.restore();
   });
-  routes.forEach((r,i)=>{
-   const x1=r.x1*width,y1=r.y1*height,x2=r.x2*width,y2=r.y2*height;
-   ctx.setLineDash([4,8]);line(x1,y1,x2,y2,.2);ctx.setLineDash([]);
-   const t=(now*.000025+r.phase)%1,px=x1+(x2-x1)*t,py=y1+(y2-y1)*t;
-   ctx.fillStyle='rgba(220,190,126,.75)';ctx.beginPath();ctx.arc(px,py,2,0,Math.PI*2);ctx.fill();
+  // Small, distant WWII-era aircraft silhouettes crossing the cloudy sky
+  planes.forEach(p=>{
+   p.x+=p.v*p.dir*dt;
+   if(p.dir>0&&p.x>1.15)p.x=-.15;
+   if(p.dir<0&&p.x<-.15)p.x=1.15;
+   plane(p.x*w,p.y*h,Math.max(.5,Math.min(1.25,w/1100))*p.s,p.dir,p.alpha);
   });
+  // Hazy sea line and slow-moving convoy silhouettes
+  const seaY=h*.84;
+  ctx.fillStyle='rgba(4,11,14,.34)';ctx.fillRect(0,seaY,w,h-seaY);
+  ctx.strokeStyle='rgba(174,153,111,.10)';ctx.lineWidth=1;
+  for(let k=0;k<5;k++){const yy=seaY+12+k*13;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
+  ships.forEach(s=>{
+   s.x+=s.v*dt;if(s.x>1.2)s.x=-.2;
+   ship(s.x*w,s.y*h,Math.max(.55,Math.min(1.15,w/1200))*s.s,.23);
+  });
+  // Subtle theater-map coordinates and front-line marks
+  ctx.strokeStyle='rgba(190,166,118,.10)';ctx.setLineDash([3,9]);
+  for(let x=28;x<w;x+=92){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=36;y<h;y+=92){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(190,166,118,.19)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(w*.05,h*.68);ctx.bezierCurveTo(w*.25,h*.57,w*.34,h*.78,w*.51,h*.66);ctx.bezierCurveTo(w*.67,h*.54,w*.78,h*.74,w*.95,h*.59);ctx.stroke();
   if(!reduced)raf=requestAnimationFrame(draw);
  }
  function start(){if(!raf){last=0;raf=requestAnimationFrame(draw);}}
  function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
- window.addEventListener('resize',resize,{passive:true});
- resize();
+ window.addEventListener('resize',resize,{passive:true});resize();
  if(reduced)draw(0);else start();
 })();
 
