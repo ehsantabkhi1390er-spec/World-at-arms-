@@ -21133,8 +21133,8 @@ const __waaStartupWatchdog=setTimeout(()=>{
 window.addEventListener("error",event=>{if(!__waaStartupResolved&&!__waaStartupTimedOut)__waaShowStartupError("خطای اجرای بازی",String(event.message||"خطای جاوااسکریپت")+" | مرحله: "+__waaStartupStage);});
 window.addEventListener("unhandledrejection",event=>{if(!__waaStartupResolved&&!__waaStartupTimedOut)__waaShowStartupError("خطای پردازش ورود",String(event.reason?.message||event.reason||"وعده ناموفق")+" | مرحله: "+__waaStartupStage);});
 
-const SUPABASE_URL="https://hgaliwladnrtfdkwbtzz.supabase.co";
-const SUPABASE_KEY="sb_publishable_UNoDUa2CHIf4SUbjygOR6g__l3Q0Ezb";
+const SUPABASE_URL="https://pcwnyhbwfqlinrvsnzfj.supabase.co";
+const SUPABASE_KEY="sb_publishable_3JAM_Ipawtfrqy59iSUnJg_PS5OYUcJ";
 
 const CLAIM_URL=`${SUPABASE_URL}/functions/v1/dynamic-action`;
 const PURCHASE_URL=`${SUPABASE_URL}/functions/v1/dynamic-task`;
@@ -26125,9 +26125,38 @@ return;
    دریافت اطلاعات فقط هنگام ورود، بازگشت یا فشردن دکمه به‌روزرسانی انجام می‌شود. */
 },60000);
 
+
+/* Bridge for the province-based infrastructure placement module. */
+window.WAAInfrastructureBridge = {
+ getState:()=>state,
+ getFrame:()=>document.getElementById("worldGlobeFrame"),
+ showPage:(id)=>showPage(id),
+ command:(action,key,extra={})=>infrastructureCommand(action,key,extra),
+ loadMap:async()=>{
+  if(!state.myCountry?.id)throw new Error("کشور انتخاب‌شده مشخص نیست.");
+  const initData=getTelegramInitData();
+  if(!initData)throw new Error("اطلاعات ورود تلگرام در دسترس نیست.");
+  const result=await postFunction(INFRA_URL,{
+   initData,action:"map",country_id:state.myCountry.id
+  });
+  if(result?.success!==true)throw new Error(result?.error||"دریافت نشانگرهای زیرساخت ناموفق بود.");
+  return result;
+ },
+ refreshUI:()=>{
+  try{refreshInfrastructureResources();}catch(e){console.warn("INFRA UI REFRESH",e);}
+  try{renderBuildings(state.currentInfraCategory||"military");}catch(e){console.warn("INFRA BUILDING RENDER",e);}
+ },
+ setBusy:value=>{
+  state.infraBusy=Boolean(value);
+  document.querySelectorAll("#buildingList [data-build],#buildingList [data-upgrade]").forEach(button=>button.disabled=Boolean(value));
+ },
+ getBuildingInfo:key=>Object.values(buildingCatalog).flat().find(item=>item.key===key)||null
+};
+
 </script>
 
 <script src="./market-ui.js?v=20261224-market-startup-safe-1"></script>
+<script src="./infrastructure-placement.js?v=20261228-provincial-placement-1"></script>
 
 
 
