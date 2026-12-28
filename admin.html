@@ -2189,8 +2189,9 @@ function bindPageEvents(page){
 }
 
 /* =========================
-   WWII LIVE THEATER BACKGROUND
-   Moving cloud layers, aircraft silhouettes, searchlights and distant convoy
+   WWII CINEMATIC BACKGROUND
+   Two Tiger tanks, a Corsair F4U and a falling bomb.
+   No radar, ships, map grids or control-room graphics.
 ========================= */
 (function(){
  const canvas=document.getElementById('space');
@@ -2198,84 +2199,191 @@ function bindPageEvents(page){
  const ctx=canvas.getContext('2d');if(!ctx)return;
  let w=0,h=0,dpr=1,raf=0,last=0,t=0;
  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const clouds=Array.from({length:13},(_,i)=>({x:Math.random()*1.5-.2,y:.08+Math.random()*.54,s:.55+Math.random()*1.35,v:.003+Math.random()*.009,a:.10+Math.random()*.08}));
- const planes=Array.from({length:5},(_,i)=>({x:Math.random(),y:.12+Math.random()*.43,s:.42+Math.random()*.45,v:.012+Math.random()*.018,dir:i%2?1:-1,alpha:.48+Math.random()*.22}));
- const ships=Array.from({length:3},(_,i)=>({x:.12+i*.38,y:.83+(Math.random()-.5)*.045,s:.7+Math.random()*.5,v:.002+Math.random()*.003}));
- const beams=[{x:.16,a:-.2,v:.055},{x:.83,a:2.7,v:-.045}];
+ const embers=Array.from({length:95},()=>({x:Math.random(),y:.56+Math.random()*.42,vx:(Math.random()-.5)*.035,vy:-.025-Math.random()*.075,r:.7+Math.random()*2.2,life:Math.random(),warm:Math.random()}));
+ const cloudBands=Array.from({length:11},(_,i)=>({x:Math.random()*1.5-.25,y:.07+Math.random()*.43,s:.55+Math.random()*1.15,v:.002+Math.random()*.006,shade:i%3}));
+ const dust=Array.from({length:55},()=>({x:Math.random(),y:.54+Math.random()*.43,a:.05+Math.random()*.16,r:.5+Math.random()*1.5}));
  function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;
+  dpr=Math.min(window.devicePixelRatio||1,1.6);w=innerWidth;h=innerHeight;
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
   canvas.style.width=w+'px';canvas.style.height=h+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
  }
- function plane(x,y,size,dir,alpha){
-  ctx.save();ctx.translate(x,y);ctx.scale(size*dir,size);
-  ctx.fillStyle='rgba(2,7,10,'+alpha+')';
+ function cloud(x,y,s,dark,drift){
+  const px=x*w,py=y*h,sc=s*Math.max(.72,Math.min(1.25,w/1100));
+  ctx.save();ctx.translate(px,py);
+  const g=ctx.createRadialGradient(0,0,5*sc,0,0,190*sc);
+  g.addColorStop(0,dark?'rgba(26,38,43,.78)':'rgba(255,255,255,.48)');
+  g.addColorStop(.58,dark?'rgba(43,57,62,.48)':'rgba(239,244,240,.25)');
+  g.addColorStop(1,'rgba(40,52,57,0)');
+  ctx.fillStyle=g;
   ctx.beginPath();
-  ctx.moveTo(-34,0);ctx.lineTo(-13,-3);ctx.lineTo(-4,-17);ctx.lineTo(2,-18);
-  ctx.lineTo(0,-4);ctx.lineTo(22,-1);ctx.lineTo(34,0);ctx.lineTo(22,2);
-  ctx.lineTo(0,4);ctx.lineTo(3,14);ctx.lineTo(-2,14);ctx.lineTo(-13,3);ctx.closePath();ctx.fill();
+  ctx.ellipse(0,0,190*sc,42*sc,0,0,Math.PI*2);
+  ctx.ellipse(-78*sc,8*sc,95*sc,34*sc,0,0,Math.PI*2);
+  ctx.ellipse(70*sc,-13*sc,112*sc,39*sc,0,0,Math.PI*2);
+  ctx.ellipse(130*sc,7*sc,80*sc,28*sc,0,0,Math.PI*2);
+  ctx.fill();ctx.restore();
+ }
+ function drawCorsair(x,y,scale,phase){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  // faint moving propeller disc
+  ctx.strokeStyle='rgba(16,28,34,.24)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(0,0,43,43,phase,0,Math.PI*2);ctx.stroke();
+  // gull wings: unmistakable inverted-gull-wing Corsair silhouette
+  ctx.fillStyle='#182a30';ctx.strokeStyle='rgba(194,204,192,.35)';ctx.lineWidth=1.1;
+  ctx.beginPath();
+  ctx.moveTo(-54,-3);ctx.lineTo(-27,-2);ctx.lineTo(-12,10);
+  ctx.lineTo(-5,12);ctx.lineTo(-1,5);ctx.lineTo(10,4);
+  ctx.lineTo(17,12);ctx.lineTo(26,9);ctx.lineTo(39,-3);
+  ctx.lineTo(54,-4);ctx.lineTo(35,3);ctx.lineTo(24,18);
+  ctx.lineTo(12,17);ctx.lineTo(4,9);ctx.lineTo(-4,9);
+  ctx.lineTo(-14,18);ctx.lineTo(-26,18);ctx.lineTo(-38,4);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  // fuselage and tail
+  ctx.fillStyle='#243a3e';
+  ctx.beginPath();ctx.moveTo(-36,0);ctx.lineTo(-12,-4);ctx.lineTo(23,-3);ctx.lineTo(42,0);ctx.lineTo(22,4);ctx.lineTo(-13,4);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-30,-1);ctx.lineTo(-44,-12);ctx.lineTo(-38,-13);ctx.lineTo(-17,-3);ctx.closePath();ctx.fill();
+  // cockpit canopy
+  ctx.fillStyle='rgba(143,190,197,.8)';ctx.beginPath();ctx.ellipse(8,-2,7,3.2,-.08,0,Math.PI*2);ctx.fill();
+  // nose and spinning propeller
+  ctx.fillStyle='#101b20';ctx.beginPath();ctx.arc(43,0,3.2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(13,24,28,.8)';ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.moveTo(46,-15);ctx.lineTo(46,15);ctx.stroke();
   ctx.restore();
  }
- function ship(x,y,size,alpha){
-  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
-  ctx.fillStyle='rgba(2,7,10,'+alpha+')';
-  ctx.beginPath();ctx.moveTo(-48,0);ctx.lineTo(42,0);ctx.lineTo(31,9);ctx.lineTo(-34,9);ctx.closePath();ctx.fill();
-  ctx.fillRect(-12,-9,24,9);ctx.fillRect(-4,-16,10,7);ctx.fillRect(7,-13,3,4);
+ function drawTank(x,y,s,phase){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  // ground shadow
+  const sh=ctx.createRadialGradient(0,5,4,0,5,112);
+  sh.addColorStop(0,'rgba(0,0,0,.62)');sh.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sh;ctx.beginPath();ctx.ellipse(0,5,112,29,0,0,Math.PI*2);ctx.fill();
+  // tracks with animated slow tread highlights
+  ctx.fillStyle='#151b1b';ctx.strokeStyle='#657064';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(-91,-19,182,43,15);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#303b34';ctx.beginPath();ctx.roundRect(-84,-15,168,34,11);ctx.fill();
+  for(let i=0;i<9;i++){
+   const wx=-72+i*18;
+   ctx.fillStyle='#78806d';ctx.beginPath();ctx.arc(wx,2,7.3,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#252e2a';ctx.beginPath();ctx.arc(wx,2,3.4,0,Math.PI*2);ctx.fill();
+  }
+  ctx.strokeStyle='rgba(188,190,160,.45)';ctx.lineWidth=1.2;
+  for(let i=0;i<12;i++){const xx=-80+((i*16+phase*8)%160);ctx.beginPath();ctx.moveTo(xx,-17);ctx.lineTo(xx+5,-12);ctx.stroke();ctx.beginPath();ctx.moveTo(xx,-1);ctx.lineTo(xx+5,7);ctx.stroke();}
+  // Tiger I hull, angular armor and upper deck
+  const hull=ctx.createLinearGradient(-5,-36,8,7);
+  hull.addColorStop(0,'#899078');hull.addColorStop(.48,'#58634f');hull.addColorStop(1,'#343f36');
+  ctx.fillStyle=hull;ctx.strokeStyle='#202b26';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-75,-28);ctx.lineTo(63,-28);ctx.lineTo(82,-15);ctx.lineTo(75,0);ctx.lineTo(-70,0);ctx.lineTo(-83,-12);ctx.closePath();ctx.fill();ctx.stroke();
+  // Zimmerit-like subtle armor texture
+  ctx.strokeStyle='rgba(220,211,166,.18)';ctx.lineWidth=1;
+  for(let i=-62;i<62;i+=9){ctx.beginPath();ctx.moveTo(i,-25);ctx.lineTo(i+5,-4);ctx.stroke();}
+  // turret
+  ctx.fillStyle='#727d63';ctx.strokeStyle='#29352e';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-34,-47);ctx.lineTo(23,-47);ctx.lineTo(39,-36);ctx.lineTo(34,-23);ctx.lineTo(-38,-23);ctx.lineTo(-46,-34);ctx.closePath();ctx.fill();ctx.stroke();
+  // turret roof hatch and cupola
+  ctx.fillStyle='#465348';ctx.beginPath();ctx.ellipse(-3,-48,13,4,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#a1a48a';ctx.beginPath();ctx.arc(-4,-49,5,0,Math.PI*2);ctx.fill();
+  // long 88mm gun barrel pointing right, slightly forward
+  ctx.strokeStyle='#26332d';ctx.lineWidth=8;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(22,-37);ctx.lineTo(101,-43);ctx.stroke();
+  ctx.strokeStyle='#87917a';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(32,-38);ctx.lineTo(98,-43);ctx.stroke();
+  // muzzle brake
+  ctx.fillStyle='#222d28';ctx.fillRect(96,-47,10,8);
+  // front lights and small armor details
+  ctx.fillStyle='#d5bd79';ctx.beginPath();ctx.arc(-67,-20,3.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(24,32,28,.65)';ctx.fillRect(45,-25,14,4);
   ctx.restore();
  }
- function cloud(c,offset){
-  const x=c.x*w+offset,y=c.y*h,scale=c.s;
-  ctx.fillStyle='rgba(3,9,12,'+c.a+')';
-  ctx.beginPath();ctx.ellipse(x,y,150*scale,26*scale,0,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.ellipse(x-65*scale,y+7*scale,75*scale,19*scale,0,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.ellipse(x+72*scale,y+4*scale,92*scale,21*scale,0,0,Math.PI*2);ctx.fill();
+ function drawExplosion(x,y,power){
+  const pulse=.78+.22*Math.sin(t*7);
+  const radius=(25+Math.sin(t*4)*4)*power*pulse;
+  const glow=ctx.createRadialGradient(x,y,1,x,y,radius*2.7);
+  glow.addColorStop(0,'rgba(255,241,185,.82)');glow.addColorStop(.2,'rgba(255,171,67,.62)');
+  glow.addColorStop(.55,'rgba(219,85,32,.24)');glow.addColorStop(1,'rgba(219,85,32,0)');
+  ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,radius*2.7,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<9;i++){
+   const a=i*Math.PI*2/9+t*.24,rr=radius*(.5+(i%3)*.22);
+   ctx.fillStyle=i%2?'rgba(255,191,91,.85)':'rgba(255,230,167,.92)';
+   ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1.1+(i%3)*.65,0,Math.PI*2);ctx.fill();
+  }
  }
  function draw(now){
   if(document.hidden){raf=0;return;}
   if(!last)last=now;
   const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;
   ctx.clearRect(0,0,w,h);
+  // Clear blue daylight with a soft cinematic horizon
   const sky=ctx.createLinearGradient(0,0,0,h);
-  sky.addColorStop(0,'rgba(9,17,22,.20)');sky.addColorStop(.58,'rgba(17,26,27,.13)');sky.addColorStop(1,'rgba(5,12,14,.58)');
+  sky.addColorStop(0,'rgba(69,145,190,.96)');sky.addColorStop(.36,'rgba(104,166,195,.91)');
+  sky.addColorStop(.66,'rgba(157,171,155,.83)');sky.addColorStop(1,'rgba(39,47,39,.96)');
   ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-  // Distant storm-cloud banks drifting across the theater
-  clouds.forEach(c=>{const span=w+420,off=((t*c.v*1000)%(span))-210;cloud(c,off);});
-  // Muted horizon glow and moving searchlights
-  const glow=ctx.createRadialGradient(w*.52,h*.72,5,w*.52,h*.72,Math.max(w,h)*.6);
-  glow.addColorStop(0,'rgba(174,139,82,.20)');glow.addColorStop(1,'rgba(174,139,82,0)');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-  beams.forEach(b=>{
-   b.a+=b.v*dt;
-   const x=b.x*w,y=h*.92;
-   ctx.save();ctx.translate(x,y);ctx.rotate(b.a);
-   const g=ctx.createLinearGradient(0,0,0,-h*.95);
-   g.addColorStop(0,'rgba(225,211,169,.30)');g.addColorStop(1,'rgba(207,190,143,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(-w*.16,-h);ctx.lineTo(w*.16,-h);ctx.lineTo(7,0);ctx.closePath();ctx.fill();ctx.restore();
+  const sun=ctx.createRadialGradient(w*.78,h*.24,4,w*.78,h*.24,Math.max(w,h)*.54);
+  sun.addColorStop(0,'rgba(255,236,190,.32)');sun.addColorStop(.4,'rgba(255,226,174,.10)');sun.addColorStop(1,'rgba(255,226,174,0)');
+  ctx.fillStyle=sun;ctx.fillRect(0,0,w,h);
+  // Dark storm clouds leave visible blue breaks between them
+  cloudBands.forEach(c=>{
+   c.x-=c.v*dt*9;if(c.x<-.55)c.x=1.45;
+   cloud(c.x,c.y,c.s,c.shade!==2,t);
   });
-  // Small, distant WWII-era aircraft silhouettes crossing the cloudy sky
-  planes.forEach(p=>{
-   p.x+=p.v*p.dir*dt;
-   if(p.dir>0&&p.x>1.15)p.x=-.15;
-   if(p.dir<0&&p.x<-.15)p.x=1.15;
-   plane(p.x*w,p.y*h,Math.max(.5,Math.min(1.25,w/1100))*p.s,p.dir,p.alpha);
+  // Cloud shadow banks and far horizon
+  const horizon=h*.72;
+  ctx.fillStyle='rgba(29,43,39,.54)';
+  ctx.beginPath();ctx.moveTo(0,horizon+22);
+  for(let x=0;x<=w+40;x+=40){ctx.lineTo(x,horizon+Math.sin(x*.009+t*.18)*13+Math.sin(x*.023)*6);}
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  // Distant hills
+  ctx.fillStyle='rgba(48,58,47,.68)';ctx.beginPath();ctx.moveTo(0,horizon+35);
+  for(let x=0;x<=w+20;x+=20)ctx.lineTo(x,horizon+34+Math.sin(x*.006+1)*20+Math.sin(x*.018)*8);
+  ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+  // Smoke columns far behind the vehicles
+  for(let i=0;i<3;i++){
+   const sx=w*(.16+i*.34),sy=h*.68,sw=17+i*5;
+   for(let j=0;j<7;j++){
+    const drift=Math.sin(t*.22+j*.7+i)*12;
+    ctx.fillStyle='rgba(36,43,40,'+(0.10-j*.009)+')';
+    ctx.beginPath();ctx.arc(sx+drift,sy-j*17,sw+j*5,0,Math.PI*2);ctx.fill();
+   }
+  }
+  // Dust haze near the ground
+  const haze=ctx.createLinearGradient(0,h*.66,0,h);
+  haze.addColorStop(0,'rgba(191,173,128,0)');haze.addColorStop(.45,'rgba(191,173,128,.13)');haze.addColorStop(1,'rgba(20,25,20,.12)');
+  ctx.fillStyle=haze;ctx.fillRect(0,h*.65,w,h*.35);
+  // Two and only two Tiger I tanks in the foreground
+  const compact=Math.max(.68,Math.min(1.08,w/1050));
+  drawTank(w*.30,h*.83,compact*.90,t);
+  drawTank(w*.70,h*.87,compact*1.04,t+.7);
+  // Corsair crosses above the Tigers, angled toward the target
+  const planeX=w*(.56+Math.sin(t*.12)*.035),planeY=h*.235+Math.sin(t*.55)*h*.012;
+  drawCorsair(planeX,planeY,Math.max(.82,Math.min(1.55,w/850)),t*1.7);
+  // Bomb drops from the aircraft toward the ground between the two tanks
+  const cycle=(t%7.5)/7.5;
+  const falling=cycle>.43&&cycle<.73;
+  const bx=planeX-18+(w*.02*Math.sin(t*.3));
+  const by=falling?planeY+((cycle-.43)/.30)*(h*.52):planeY+h*.12;
+  if(falling){
+   ctx.strokeStyle='rgba(255,231,186,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by-24);ctx.lineTo(bx,by-5);ctx.stroke();
+   ctx.fillStyle='#202a2a';ctx.beginPath();ctx.ellipse(bx,by,3.8,10,.12,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#c8c8ad';ctx.beginPath();ctx.moveTo(bx-3,by-7);ctx.lineTo(bx,by-14);ctx.lineTo(bx+3,by-7);ctx.closePath();ctx.fill();
+  }
+  // Bright impact flash and realistic glowing embers, kept atmospheric
+  const impactX=w*.52,impactY=h*.735;
+  if(cycle>.73||cycle<.08)drawExplosion(impactX,impactY,1.05);
+  embers.forEach(p=>{
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.life+=dt*(.18+p.warm*.22);
+   if(p.y<.56||p.life>1){p.x=.35+Math.random()*.36;p.y=.72+Math.random()*.24;p.life=0;p.vx=(Math.random()-.5)*.045;p.vy=-.025-Math.random()*.075;}
+   const flicker=.45+.55*Math.abs(Math.sin(t*8+p.life*9));
+   ctx.fillStyle=p.warm>.5?'rgba(255,196,104,'+(flicker*.82)+')':'rgba(255,231,172,'+(flicker*.72)+')';
+   ctx.shadowBlur=9;ctx.shadowColor='#ff9c45';
+   ctx.beginPath();ctx.arc(p.x*w,p.y*h,p.r*flicker,0,Math.PI*2);ctx.fill();
   });
-  // Hazy sea line and slow-moving convoy silhouettes
-  const seaY=h*.84;
-  ctx.fillStyle='rgba(4,11,14,.52)';ctx.fillRect(0,seaY,w,h-seaY);
-  ctx.strokeStyle='rgba(174,153,111,.10)';ctx.lineWidth=1;
-  for(let k=0;k<5;k++){const yy=seaY+12+k*13;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
-  ships.forEach(s=>{
-   s.x+=s.v*dt;if(s.x>1.2)s.x=-.2;
-   ship(s.x*w,s.y*h,Math.max(.55,Math.min(1.15,w/1200))*s.s,.23);
+  ctx.shadowBlur=0;
+  dust.forEach(p=>{
+   ctx.fillStyle='rgba(224,211,170,'+(p.a*(.6+.4*Math.sin(t*1.8+p.x*9))+')';
+   ctx.beginPath();ctx.arc(p.x*w,p.y*h,p.r,0,Math.PI*2);ctx.fill();
   });
-  // Subtle theater-map coordinates and front-line marks
-  ctx.strokeStyle='rgba(190,166,118,.16)';ctx.setLineDash([3,9]);
-  for(let x=28;x<w;x+=92){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-  for(let y=36;y<h;y+=92){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-  ctx.setLineDash([]);
-  ctx.strokeStyle='rgba(190,166,118,.28)';ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(w*.05,h*.68);ctx.bezierCurveTo(w*.25,h*.57,w*.34,h*.78,w*.51,h*.66);ctx.bezierCurveTo(w*.67,h*.54,w*.78,h*.74,w*.95,h*.59);ctx.stroke();
+  // Gentle cinematic vignette, not a HUD overlay
+  const vignette=ctx.createRadialGradient(w*.5,h*.48,Math.min(w,h)*.22,w*.5,h*.48,Math.max(w,h)*.78);
+  vignette.addColorStop(.55,'rgba(8,14,15,0)');vignette.addColorStop(1,'rgba(5,10,12,.42)');
+  ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
   if(!reduced)raf=requestAnimationFrame(draw);
  }
  function start(){if(!raf){last=0;raf=requestAnimationFrame(draw);}}
