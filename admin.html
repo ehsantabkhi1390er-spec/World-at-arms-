@@ -601,13 +601,14 @@ tbody tr:hover{background:#1a2b3c!important}
 @media(max-width:700px){.page-hero{padding:15px}.page-hero-main{flex-wrap:wrap}.page-heading h2{font-size:17px}.page-back{margin-right:69px}.page-live{font-size:8px}.admin-page-content>.panel{padding:13px!important}.admin-page-content>.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* Final WWII photographic background: replaces all previous animated 3D scenery. */
-html,body{background:#080b1b!important}
-body:before{
- content:""!important;position:fixed!important;inset:0!important;z-index:-3!important;
- background-image:linear-gradient(180deg,rgba(4,9,20,.36),rgba(4,9,20,.58)),url("https://raw.githubusercontent.com/ehsantabkhi1390er-spec/World-at-arms-/main/assets/admin-wwii-background.jpg")!important;
- background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;
+/* WWII photo background: place it directly on the body so it cannot sit behind the page canvas. */
+html{background:#080b1b!important}
+body{
+ background-color:#080b1b!important;
+ background-image:linear-gradient(180deg,rgba(4,9,20,.30),rgba(4,9,20,.48)),url("https://raw.githubusercontent.com/ehsantabkhi1390er-spec/World-at-arms-/main/assets/admin-wwii-background.jpg")!important;
+ background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
+body:before{display:none!important;content:none!important}
 #space,.orb{display:none!important;visibility:hidden!important;opacity:0!important}
 
 </style>
