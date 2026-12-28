@@ -21920,6 +21920,20 @@ function selectGlobeMissileTarget(marker){
  panel.append(heading,info,launch,change,cancel);document.body.appendChild(panel);
 }
 async function stationApi(action,extra={}){
+if(action==="set_station"){
+ const location=String(extra.location_type||"");
+ const required={airfield:"airfield",capital:"barracks",port:"port"}[location];
+ if(required){
+  const latest=await infrastructureCommand("state");
+  state.infraData=latest;
+  const rows=latest?.infrastructure||latest?.buildings||latest?.data?.infrastructure||latest?.data?.buildings||[];
+  const ready=rows.some(row=>row.building_key===required&&Number(row.quantity||0)>0);
+  if(!ready){
+   const label=required==="airfield"?"فرودگاه":required==="barracks"?"پادگان":"بندر";
+   throw new Error("برای استقرار این نیروها ابتدا باید حداقل یک «"+label+"» در یکی از استان‌های کشور بسازی.");
+  }
+ }
+}
 return postFunction(STATION_URL,{initData:getTelegramInitData(),country_id:state.myCountry?.id,action,...extra});
 }
 let waaStationState={units:[],stations:[]};
