@@ -52,11 +52,26 @@
       opacity: 0;
       transition: opacity .2s;
       white-space: nowrap;
-      max-width: 90vw;
+      max-width: min(92vw,420px);
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: pre-line;
+      line-height:1.65;
+      box-shadow:0 12px 32px rgba(0,0,0,.32);
     }
     #tip.show { opacity: 1; }
+    #tip.infrastructure-tip{
+      top:12px;
+      padding:11px 18px;
+      border-radius:15px;
+      border:1px solid rgba(75,170,255,.68);
+      background:linear-gradient(145deg,rgba(8,28,49,.96),rgba(8,17,34,.94));
+      color:#e8f5ff;
+      font-family:Vazirmatn,Tahoma,sans-serif;
+      font-size:13px;
+      font-weight:700;
+      box-shadow:0 0 0 1px rgba(80,175,255,.10),0 12px 32px rgba(0,0,0,.42);
+    }
   </style>
 </head>
 <body>
@@ -117,6 +132,11 @@ const earth = new THREE.Group();
 scene.add(earth);
 const zoomSprites = [];
 const countryLabels = [];
+const infrastructureMarkers = [];
+let placementMode = null;
+let placementOverlay = null;
+let placementCandidateMarker = null;
+let targetEarthQuaternion = null;
 
 const sphereMat = new THREE.MeshPhongMaterial({
   color: 0x78baff,
@@ -213,6 +233,40 @@ function makeLabel(text, color) {
   label.userData.textWidthRatio = Math.min(0.92, (textWidth + 26) / 512);
   zoomSprites.push(label);
   return label;
+}
+
+function makeInfrastructureBadge(kind) {
+  const c = document.createElement("canvas");
+  c.width = 96; c.height = 96;
+  const g = c.getContext("2d");
+  g.clearRect(0,0,96,96);
+  // A discreet, crisp blue vector ring around each completed infrastructure icon.
+  g.beginPath(); g.arc(48,48,44,0,Math.PI*2);
+  g.lineWidth=2.4; g.strokeStyle="#58b9ff"; g.stroke();
+  g.beginPath(); g.arc(48,48,39.5,0,Math.PI*2);
+  g.lineWidth=1; g.strokeStyle="rgba(210,239,255,.42)"; g.stroke();
+  g.save(); g.translate(48,48); g.strokeStyle="#d9efff"; g.fillStyle="#a9d8f6";
+  g.lineWidth=3.2; g.lineCap="round"; g.lineJoin="round";
+  if(kind==="barracks"){
+    g.beginPath(); g.moveTo(-25,3); g.lineTo(0,-17); g.lineTo(25,3); g.lineTo(25,23); g.lineTo(-25,23); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-25,3); g.lineTo(0,-17); g.lineTo(25,3); g.stroke();
+    g.fillStyle="#315b78"; g.fillRect(-6,8,12,15);
+    g.fillStyle="#d9efff"; g.fillRect(-18,8,7,7); g.fillRect(11,8,7,7);
+  } else if(kind==="airfield"){
+    g.beginPath(); g.moveTo(0,-28); g.lineTo(5,-5); g.lineTo(25,7); g.lineTo(25,13); g.lineTo(5,8); g.lineTo(3,27); g.lineTo(0,30); g.lineTo(-3,27); g.lineTo(-5,8); g.lineTo(-25,13); g.lineTo(-25,7); g.lineTo(-5,-5); g.closePath(); g.fill();
+  } else if(kind==="missile_depot"){
+    g.beginPath(); g.roundRect(-23,-17,46,39,7); g.fill();
+    g.fillStyle="#315b78"; g.fillRect(-15,0,30,22);
+    g.strokeStyle="#d9efff"; g.beginPath(); g.moveTo(-17,-17); g.lineTo(0,-28); g.lineTo(17,-17); g.stroke();
+    g.fillStyle="#d9efff"; g.beginPath(); g.arc(0,-5,4,0,Math.PI*2); g.fill();
+  }
+  g.restore();
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:true,depthWrite:false}));
+  sprite.scale.set(0.024,0.024,1);
+  sprite.userData.baseScale={x:0.024,y:0.024};
+  zoomSprites.push(sprite);
+  return sprite;
 }
 
 function makeVectorBadge(kind, color) {
@@ -419,6 +473,119 @@ const COUNTRIES = [
 ];
 
 const pickables = [];
+
+function clearPlacementArea() {
+  if (placementOverlay) {
+    earth.remove(placementOverlay);
+    placementOverlay.traverse(object => {
+      object.geometry?.dispose?.();
+      if (Array.isArray(object.material)) object.material.forEach(m=>m.dispose?.());
+      else object.material?.dispose?.();
+    });
+    placementOverlay=null;
+  }
+  if (placementCandidateMarker) {
+    earth.remove(placementCandidateMarker);
+    placementCandidateMarker.geometry?.dispose?.();
+    placementCandidateMarker.material?.dispose?.();
+    placementCandidateMarker=null;
+  }
+}
+
+function destinationPoint(lat,lng,bearing,angularDistance) {
+  const toRad=v=>v*Math.PI/180, toDeg=v=>v*180/Math.PI;
+  const p1=toRad(lat), l1=toRad(lng);
+  const p2=Math.asin(Math.sin(p1)*Math.cos(angularDistance)+Math.cos(p1)*Math.sin(angularDistance)*Math.cos(bearing));
+  const l2=l1+Math.atan2(Math.sin(bearing)*Math.sin(angularDistance)*Math.cos(p1),Math.cos(angularDistance)-Math.sin(p1)*Math.sin(p2));
+  return {lat:toDeg(p2),lng:((toDeg(l2)+540)%360)-180};
+}
+
+function showPlacementArea(data) {
+  clearPlacementArea();
+  const group=new THREE.Group();
+  const radius=(Number(data.radius_degrees)||2.8)*Math.PI/180;
+  const center=latLng(Number(data.region_lat),Number(data.region_lng),1.017);
+  const points=[];
+  const segments=72;
+  for(let i=0;i<segments;i++){
+    const bearing=i/segments*Math.PI*2;
+    const ll=destinationPoint(Number(data.region_lat),Number(data.region_lng),bearing,radius);
+    points.push(latLng(ll.lat,ll.lng,1.017));
+  }
+  const centerVertex=center.clone();
+  const positions=[centerVertex.x,centerVertex.y,centerVertex.z];
+  for(const p of points) positions.push(p.x,p.y,p.z);
+  const indices=[];
+  for(let i=0;i<segments;i++) indices.push(0,1+i,1+((i+1)%segments));
+  const fillGeometry=new THREE.BufferGeometry();
+  fillGeometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  fillGeometry.setIndex(indices);
+  fillGeometry.computeVertexNormals();
+  const fill=new THREE.Mesh(fillGeometry,new THREE.MeshBasicMaterial({
+    color:0x22c55e,transparent:true,opacity:0.20,side:THREE.DoubleSide,
+    depthTest:true,depthWrite:false
+  }));
+  fill.renderOrder=5;
+  group.add(fill);
+  const lineGeometry=new THREE.BufferGeometry();
+  const linePositions=[];
+  for(const p of points) linePositions.push(p.x,p.y,p.z);
+  lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(linePositions,3));
+  const line=new THREE.LineLoop(lineGeometry,new THREE.LineBasicMaterial({
+    color:0x35e27b,transparent:true,opacity:0.98,depthTest:true,depthWrite:false
+  }));
+  line.renderOrder=6;
+  group.add(line);
+  earth.add(group);
+  placementOverlay=group;
+}
+
+function focusGlobeOn(lat,lng) {
+  const local=latLng(Number(lat),Number(lng),1).normalize();
+  targetEarthQuaternion=new THREE.Quaternion().setFromUnitVectors(local,new THREE.Vector3(0,0,1));
+}
+
+function renderInfrastructureMarkers(rows) {
+  for(const marker of infrastructureMarkers){
+    earth.remove(marker);
+    const i=pickables.indexOf(marker); if(i>=0) pickables.splice(i,1);
+    const z=zoomSprites.indexOf(marker); if(z>=0) zoomSprites.splice(z,1);
+    marker.material?.map?.dispose?.(); marker.material?.dispose?.();
+  }
+  infrastructureMarkers.length=0;
+  for(const row of (Array.isArray(rows)?rows:[])){
+    const lat=Number(row.lat),lng=Number(row.lng);
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)) continue;
+    const marker=makeInfrastructureBadge(String(row.building_key||""));
+    marker.position.copy(latLng(lat,lng,1.024));
+    marker.userData={
+      title:row.building_name||"زیرساخت",
+      kind:row.building_key,
+      country_name:row.country_name||"کشور",
+      province_name:row.province_name||"",
+      isInfrastructureMarker:true
+    };
+    earth.add(marker);
+    pickables.push(marker);
+    infrastructureMarkers.push(marker);
+  }
+}
+
+function startPlacementMode(data) {
+  placementMode={...data,radius_degrees:Number(data.radius_degrees)||2.8};
+  targetEarthQuaternion=null;
+  focusGlobeOn(data.region_lat,data.region_lng);
+  showPlacementArea(placementMode);
+  tipEl.className="show";
+  tipEl.textContent="محدوده سبز را انتخاب کن؛ محل ساخت باید داخل این دایره باشد.";
+}
+
+function stopPlacementMode() {
+  placementMode=null;
+  targetEarthQuaternion=null;
+  clearPlacementArea();
+  tipEl.className="";
+}
 
 for (const n of NODES) {
   const r = n.water || n.kind === "strait" ? 1.02 : 1.012;
@@ -1069,7 +1236,12 @@ function applyOwnerCountry(value) {
   });
 }
 window.addEventListener("message", event => {
-  if (event.source === parent && event.data?.type === "waa-globe-owner") applyOwnerCountry(event.data.countryName);
+  if (event.source !== parent) return;
+  const data=event.data||{};
+  if(data.type==="waa-globe-owner") applyOwnerCountry(data.countryName);
+  if(data.type==="waa-globe-infrastructure") renderInfrastructureMarkers(data.markers||[]);
+  if(data.type==="waa-globe-placement-start") startPlacementMode(data);
+  if(data.type==="waa-globe-placement-cancel" || data.type==="waa-globe-placement-complete") stopPlacementMode();
 });
 
 function ndc(e) {
@@ -1081,6 +1253,7 @@ function ndc(e) {
 canvas.addEventListener("pointerdown", (e) => {
   activePointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
   if (activePointers.size === 1) {
+    targetEarthQuaternion=null;
     dragging = true; moved = 0;
     lastPointerX = e.clientX; lastPointerY = e.clientY;
     lastDragTime = performance.now();
@@ -1124,14 +1297,53 @@ canvas.addEventListener("pointerup", (e) => {
   if (activePointers.size > 0 || moved > 8) return;
   ndc(e);
   ray.setFromCamera(pointer, camera);
+  if(placementMode){
+    const globeHits=ray.intersectObject(sphere,false);
+    if(!globeHits.length) return;
+    const local=earth.worldToLocal(globeHits[0].point.clone()).normalize();
+    const lat=Math.asin(THREE.MathUtils.clamp(local.y,-1,1))*180/Math.PI;
+    const lng=Math.atan2(-local.z,local.x)*180/Math.PI;
+    const toRad=v=>v*Math.PI/180;
+    const dLat=toRad(lat-Number(placementMode.region_lat));
+    const dLng=toRad(lng-Number(placementMode.region_lng));
+    const p1=toRad(Number(placementMode.region_lat)),p2=toRad(lat);
+    const a=Math.sin(dLat/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dLng/2)**2;
+    const distance=2*Math.atan2(Math.sqrt(a),Math.sqrt(Math.max(0,1-a)))*180/Math.PI;
+    if(distance>placementMode.radius_degrees){
+      tipEl.className="show";
+      tipEl.textContent="این نقطه خارج از محدوده سبز است؛ داخل دایره انتخاب کن.";
+      return;
+    }
+    if(placementCandidateMarker) earth.remove(placementCandidateMarker);
+    placementCandidateMarker=new THREE.Mesh(
+      new THREE.SphereGeometry(0.009,16,12),
+      new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:0.98,depthTest:true})
+    );
+    placementCandidateMarker.position.copy(latLng(lat,lng,1.035));
+    earth.add(placementCandidateMarker);
+    tipEl.className="show";
+    tipEl.textContent="محل انتخاب شد؛ برای تأیید، به پنجره بازی برگرد.";
+    parent.postMessage({
+      type:"waa-globe-placement-picked",lat,lng,
+      province_key:placementMode.province_key,
+      province_name:placementMode.province_name
+    },"*");
+    return;
+  }
   const hits = ray.intersectObjects(pickables, true);
-  if (!hits.length) { tipEl.classList.remove("show"); return; }
+  if (!hits.length) { tipEl.className=""; return; }
   let o = hits[0].object;
   while (o && !o.userData.title) o = o.parent;
   if (!o) return;
   const u = o.userData;
-  tipEl.textContent = `${u.title} · ${u.kind}${u.water ? " · در دریا" : ""}`;
-  tipEl.classList.add("show");
+  if(u.isInfrastructureMarker){
+    tipEl.className="show infrastructure-tip";
+    const labels={barracks:"پادگان",airfield:"فرودگاه",missile_depot:"انبار موشک"};
+    tipEl.textContent=`${labels[u.kind]||u.title} کشور ${u.country_name}\nاستان: ${u.province_name||"—"}`;
+  }else{
+    tipEl.className="show";
+    tipEl.textContent = `${u.title} · ${u.kind}${u.water ? " · در دریا" : ""}`;
+  }
 });
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
@@ -1155,7 +1367,11 @@ function loop(t) {
     if (Math.abs(angularVelocityY) < 0.0008) angularVelocityY = 0;
   }
   // Gentle idle turn and independent slow cloud drift.
-  if (!dragging && activePointers.size === 0 && angularVelocityX === 0) earth.rotation.y += dt * 0.008;
+  if (!dragging && activePointers.size === 0 && targetEarthQuaternion) {
+    earth.quaternion.slerp(targetEarthQuaternion,Math.min(1,dt*4.2));
+    if(earth.quaternion.angleTo(targetEarthQuaternion)<0.001) targetEarthQuaternion=null;
+  }
+  if (!dragging && activePointers.size === 0 && angularVelocityX === 0 && !placementMode && !targetEarthQuaternion) earth.rotation.y += dt * 0.008;
   clouds.rotation.y += dt * 0.010;
   // Country labels and all map markers stay compact; they shrink as the camera zooms in and grow as it zooms out.
   // Markers stay tiny in the overview and grow slightly as the player zooms in.
@@ -1176,8 +1392,10 @@ function loop(t) {
       if (p.z >= -1 && p.z <= 1) occupiedMarkerPoints.push({x:p.x,y:p.y,r:12});
     }
   }
-  const strategicMarkers = earth.children.filter(marker => marker.userData?.isMilitaryMarker && marker.userData.ownerVisible);
-  strategicMarkers.sort((a,b) => ({tank:0,plane:1,anchor:2,missile:3}[a.userData.kind] ?? 4) - ({tank:0,plane:1,anchor:2,missile:3}[b.userData.kind] ?? 4));
+  const strategicMarkers = earth.children.filter(marker =>
+    (marker.userData?.isMilitaryMarker && marker.userData.ownerVisible) || marker.userData?.isInfrastructureMarker
+  );
+  strategicMarkers.sort((a,b) => ({tank:0,plane:1,anchor:2,missile:3,barracks:4,airfield:5,missile_depot:6}[a.userData.kind] ?? 7) - ({tank:0,plane:1,anchor:2,missile:3,barracks:4,airfield:5,missile_depot:6}[b.userData.kind] ?? 7));
   for (const marker of strategicMarkers) {
     const p = projectMarker(marker);
     let show = p.z >= -1 && p.z <= 1;
