@@ -26130,7 +26130,7 @@ return;
 window.WAAInfrastructureBridge = {
  getState:()=>state,
  getFrame:()=>document.getElementById("worldGlobeFrame"),
- showPage:(id)=>showPage(id),
+ showPage:(id)=>window.showPage(id),
  command:(action,key,extra={})=>infrastructureCommand(action,key,extra),
  loadMap:async()=>{
   if(!state.myCountry?.id)throw new Error("کشور انتخاب‌شده مشخص نیست.");
