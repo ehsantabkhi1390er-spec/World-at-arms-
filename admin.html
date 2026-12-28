@@ -950,7 +950,33 @@ body:before,body:after{display:none!important;content:none!important;background:
 </style>
 </head>
 <body>
-<img id="wwii-admin-background" src="/World-at-arms-/assets/admin-wwii-background.webp?v=2" alt="">
+<img id="wwii-admin-background" alt="">
+<script id="wwii-admin-background-loader">
+(function(){
+ const img=document.getElementById('wwii-admin-background');
+ if(!img) return;
+ const dir='/World-at-arms-/assets/admin-bg-parts/';
+ const files=['hq-01.txt','hq-02.txt','hq-03.txt','hq-04.txt','hq-05.txt','hq-06.txt'];
+ Promise.all(files.map(name=>fetch(dir+name+'?v=20261228-hq1',{cache:'no-store'}).then(response=>{
+  if(!response.ok) throw new Error('HTTP '+response.status+' for '+name);
+  return response.text();
+ }))).then(parts=>{
+  const base64=parts.join('').replace(/\s/g,'');
+  if(base64.length!==47632) throw new Error('Background data length mismatch: '+base64.length);
+  const binary=atob(base64),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  const objectUrl=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+  img.onload=()=>{
+   if(img.naturalWidth!==432||img.naturalHeight!==768){
+    console.error('Unexpected WWII background dimensions',img.naturalWidth,img.naturalHeight);
+   }
+   img.dataset.loaded='true';
+  };
+  img.onerror=()=>{URL.revokeObjectURL(objectUrl);console.error('WWII background image decode failed');};
+  img.src=objectUrl;
+ }).catch(error=>console.error('WWII background loader failed:',error));
+})();
+</script>
 
 
 
