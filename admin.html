@@ -2304,9 +2304,43 @@ function bindPageEvents(page){
    const lamp=new T.Mesh(new T.CylinderGeometry(.075,.075,.08,12),glass);lamp.rotation.x=Math.PI/2;lamp.position.set(1.68,.91,side*.57);g.add(lamp);
    box(g,1.67,.78,side*.59,.12,.06,.12,metalMat);
   }
+  // Additional exterior fittings to give the Tiger I a more convincing scale-model finish.
+  for(const side of [-1,1]){
+   // Armored vision ports with metal rims on both hull sides.
+   for(let i=0;i<3;i++){
+    const port=new T.Mesh(new T.CylinderGeometry(.065,.065,.055,12),glass);
+    port.rotation.x=Math.PI/2;port.position.set(-.42+i*.38,.59,side*.91);g.add(port);
+    const rimPort=new T.Mesh(new T.TorusGeometry(.07,.018,6,12),metalMat);
+    rimPort.rotation.y=Math.PI/2;rimPort.position.set(-.42+i*.38,.59,side*.945);g.add(rimPort);
+   }
+   // Smoke dischargers mounted along the turret cheeks.
+   for(let i=0;i<3;i++){
+    const launcher=new T.Mesh(new T.CylinderGeometry(.075,.085,.24,12),metalMat);
+    launcher.rotation.x=Math.PI/2;launcher.position.set(.35+i*.2,1.12,side*.79);turret.add(launcher);
+   }
+   // Fender brackets and towing-cable loops.
+   for(let i=0;i<4;i++){
+    const arm=box(g,-1.12+i*.72,.67,side*1.12,.055,.22,.07,metalMat);
+    arm.rotation.z=-.18;
+   }
+   const cable=new T.Mesh(new T.TorusGeometry(.16,.035,8,18,Math.PI),metalMat);
+   cable.rotation.set(Math.PI/2,0,Math.PI/2);cable.position.set(-1.78,.53,side*.88);g.add(cable);
+  }
+  // Engine-deck ventilation grilles and armored access-cover fasteners.
+  for(let row=0;row<3;row++)for(let col=0;col<5;col++){
+   const grille=box(g,-1.48+col*.18,1.125,-.31+row*.31,.11,.025,.055,metalMat);
+   grille.rotation.y=.08;
+  }
+  for(const xPos of [-.9,.92]){
+   const bolt=new T.Mesh(new T.CylinderGeometry(.045,.045,.035,10),metalMat);
+   bolt.position.set(xPos,1.13,.53);g.add(bolt);
+  }
+  // Thin radio antenna on the turret roof.
+  const antenna=new T.Mesh(new T.CylinderGeometry(.008,.025,1.45,8),metalMat);
+  antenna.position.set(-.72,1.75,-.53);antenna.rotation.z=-.12;turret.add(antenna);
   g.userData.turret=turret;return g;
  }
- const tigerA=buildTiger(-4.3,.5,-.12),tigerB=buildTiger(4.4,-1.0,Math.PI+.10);
+ const tigerA=buildTiger(-3.65,.5,-.12),tigerB=buildTiger(3.75,-1.0,Math.PI+.10);
  // Corsair-inspired 3D aircraft with recognizable gull-wing profile
  const plane=new T.Group();plane.position.set(7,4.1,-1.2);plane.rotation.z=-.045;scene.add(plane);
  const navy=mat(0x25445a,.48,.22),navy2=mat(0x355d72,.55,.16),canopy=mat(0x8bc4d6,.22,.35),propMat=mat(0x171c20,.42,.55);
