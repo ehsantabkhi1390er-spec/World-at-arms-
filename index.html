@@ -32149,53 +32149,103 @@ body:has(#managementPage.active) header.topbar.waa-reference-topbar .home-header
 </style>
 
 <style id="waa-infrastructure-card-reference-size-20261229">
-/* Match infrastructure cards to the supplied purple reference dimensions. */
+/* Compact reference sizing shared by all six infrastructure categories. */
 #infrastructurePage #buildingList article.building-card.waa-unified-building-card{
- min-height:156px!important;padding:12px 13px 11px!important;gap:8px!important;
- border-radius:24px!important;border:1px solid #57446f!important;
+ min-height:0!important;padding:9px 10px 8px!important;gap:6px!important;
+ border-radius:20px!important;border:1px solid color-mix(in srgb,var(--building-accent,#9b83b9) 54%,#49364f)!important;
  background:linear-gradient(112deg,#291b3e 0%,#211632 58%,#302044 100%)!important;
- box-shadow:0 7px 18px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ box-shadow:0 5px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06)!important;
  color:#f6efff!important;
 }
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-main{min-height:82px!important;gap:10px!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-icon-frame{
- flex:0 0 76px!important;width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;
- border-radius:22px!important;border:1px solid #78658a!important;background:linear-gradient(145deg,#443449,#34243e)!important;
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card:after{
+ top:10px!important;bottom:10px!important;width:3px!important;
+ background:var(--building-accent,#9b83b9)!important;
 }
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-vector{width:58px!important;height:54px!important;display:block!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-center{align-self:center!important;min-width:0!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-name{margin:0 0 6px!important;color:#fff!important;font-size:15px!important;font-weight:900!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-level-row{color:#c8b9d5!important;font-size:10px!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .military-level-dash{width:15px!important;height:5px!important;background:#493653!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-chips{margin-top:7px!important;gap:5px!important;flex-wrap:wrap!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-main{
+ min-height:58px!important;gap:8px!important;align-items:center!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-icon-frame{
+ flex:0 0 50px!important;width:50px!important;height:50px!important;
+ min-width:50px!important;min-height:50px!important;border-radius:15px!important;
+ border:1px solid color-mix(in srgb,var(--building-accent,#9b83b9) 52%,transparent)!important;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--building-accent,#9b83b9) 20%,#332342),#382747)!important;
+ box-shadow:inset 0 1px 7px rgba(255,255,255,.06)!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-vector{
+ width:39px!important;height:34px!important;display:block!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-center{min-width:0!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-name{
+ margin:0 0 4px!important;color:#fff!important;font-size:13px!important;font-weight:900!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-level-row{
+ gap:6px!important;color:#c8b9d5!important;font-size:9px!important;line-height:1.3!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .military-level-track{gap:3px!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .military-level-dash{
+ width:11px!important;height:4px!important;background:#493653!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-chips{
+ margin-top:5px!important;gap:4px!important;flex-wrap:wrap!important;
+}
 #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-chip{
- background:#3a294b!important;color:#d9cbe4!important;border:1px solid #ffffff0b!important;
- border-radius:18px!important;padding:4px 8px!important;font-size:9px!important;
+ padding:3px 7px!important;border-radius:14px!important;
+ background:#3a294b!important;color:#d9cbe4!important;
+ border:1px solid #ffffff0b!important;font-size:8px!important;line-height:1.35!important;
 }
 #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric{
- flex:0 0 76px!important;width:76px!important;min-height:76px!important;height:76px!important;
- border-radius:22px!important;border:1px solid #806c50!important;background:linear-gradient(145deg,#493647,#38253d)!important;
+ flex:0 0 58px!important;width:58px!important;min-width:58px!important;
+ min-height:58px!important;height:58px!important;border-radius:16px!important;
+ border:1px solid color-mix(in srgb,var(--building-accent,#9b83b9) 50%,transparent)!important;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--building-accent,#9b83b9) 20%,#3b2b48),#39283f)!important;
 }
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric strong{color:#d5b66b!important;font-size:21px!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric small{color:#c8b7c8!important;font-size:9px!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-extra{color:#bcaac9!important;font-size:9px!important;gap:10px!important}
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-extra b{color:#f0d99b!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric strong{
+ color:var(--building-accent,#d5b66b)!important;font-size:17px!important;line-height:1.15!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric small{
+ color:#c8b7c8!important;font-size:8px!important;margin-top:3px!important;
+}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-extra{display:none!important}
 #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-actions{
- display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;gap:7px!important;width:100%!important;margin-top:3px!important;
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;
+ gap:5px!important;width:100%!important;margin-top:1px!important;
 }
 #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-actions .btn{
- width:100%!important;min-height:30px!important;height:30px!important;margin:0!important;padding:5px 7px!important;
- border-radius:11px!important;font-size:10px!important;font-weight:900!important;
- background:linear-gradient(110deg,#5b3a78,#7545a4)!important;border:1px solid #9a75b5!important;color:#fff!important;
+ width:100%!important;min-height:25px!important;height:25px!important;
+ margin:0!important;padding:3px 6px!important;border-radius:9px!important;
+ font-size:9px!important;font-weight:850!important;
+ background:linear-gradient(110deg,#5b3a78,#7545a4)!important;
+ border:1px solid #9a75b5!important;color:#fff!important;
 }
-#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-actions .btn:disabled{opacity:.62!important}
+#infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-actions .btn:disabled{opacity:.55!important}
+#infrastructurePage .waa-infra-category-tabs{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;padding:10px!important;margin:10px 0 12px!important;
+ border-radius:20px!important;background:linear-gradient(145deg,#1d1428,#21172e)!important;
+ border:1px solid #45334f!important;
+}
+#infrastructurePage .waa-infra-category-tabs .tab{
+ min-height:43px!important;padding:6px 4px!important;border-radius:12px!important;
+ font-size:10px!important;gap:2px!important;
+}
+#infrastructurePage .waa-infra-category-tabs .tab small{font-size:9px!important}
 @media(max-width:520px){
- #infrastructurePage #buildingList article.building-card.waa-unified-building-card{min-height:150px!important;padding:11px 10px 10px!important;border-radius:21px!important}
- #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-icon-frame,
- #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric{
-  flex-basis:68px!important;width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;border-radius:19px!important;
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card{
+  padding:8px 9px 7px!important;border-radius:18px!important;gap:5px!important;
  }
- #infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-name{font-size:13px!important}
- #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-chip{font-size:8px!important;padding:4px 6px!important}
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-main{min-height:54px!important;gap:7px!important}
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-icon-frame{
+  flex-basis:47px!important;width:47px!important;height:47px!important;
+  min-width:47px!important;min-height:47px!important;border-radius:14px!important;
+ }
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-vector{width:37px!important;height:32px!important}
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric{
+  flex-basis:54px!important;width:54px!important;min-width:54px!important;
+  height:54px!important;min-height:54px!important;border-radius:14px!important;
+ }
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .building-name{font-size:12px!important}
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-metric strong{font-size:16px!important}
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-chip{font-size:8px!important;padding:3px 6px!important}
+ #infrastructurePage #buildingList article.building-card.waa-unified-building-card .waa-building-actions .btn{height:24px!important;min-height:24px!important;font-size:8px!important}
 }
 </style>
