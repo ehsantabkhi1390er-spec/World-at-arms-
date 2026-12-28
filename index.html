@@ -20730,10 +20730,10 @@ SHRP2BhGoAAAAABJRU5ErkJggg==
 <div class="panel waa-infrastructure-main-panel">
 <div class="section-title"><h3>ساختمان‌های کشور</h3><small>BUILDINGS</small></div>
 <div class="resource-grid waa-infra-resource-grid" aria-label="منابع کشور">
-<div class="resource-card waa-resource-iron"><span>آهن</span><strong id="infraIron">۰</strong><small>بدون تغییر</small><i aria-hidden="true">▱</i></div>
-<div class="resource-card waa-resource-food"><span>غذا</span><strong id="infraFood">۰</strong><small>بدون تغییر</small><i aria-hidden="true">♟</i></div>
-<div class="resource-card waa-resource-oil"><span>نفت</span><strong id="infraOil">۰</strong><small>بدون تغییر</small><i aria-hidden="true">♟</i></div>
-<div class="resource-card waa-resource-uranium"><span>اورانیوم</span><strong id="infraUranium">۰</strong><small>بدون تغییر</small><i aria-hidden="true">◉</i></div>
+<div class="resource-card waa-resource-iron"><span>آهن</span><strong id="infraIron">۰</strong><small>بدون تغییر</small><i class="waa-resource-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 13h32v22H8z" fill="#a9b8c2" stroke="#536b7b" stroke-width="2"/><path d="M8 20h32M16 13v22m16-22v22" stroke="#647f90" stroke-width="2"/><path d="M13 29l6-5 5 4 6-7 6 8" fill="none" stroke="#d7e1e6" stroke-width="2"/></svg></i></div>
+<div class="resource-card waa-resource-food"><span>غذا</span><strong id="infraFood">۰</strong><small>بدون تغییر</small><i class="waa-resource-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 7c-5 8-9 13-9 21a9 9 0 0 0 18 0c0-8-4-13-9-21z" fill="#8fbd78" stroke="#456d51" stroke-width="2"/><path d="M24 17v17m0-10c-6-5-10-3-10-3m10 8c6-6 10-4 10-4" fill="none" stroke="#e4efc7" stroke-width="2"/></svg></i></div>
+<div class="resource-card waa-resource-oil"><span>نفت</span><strong id="infraOil">۰</strong><small>بدون تغییر</small><i class="waa-resource-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5c-7 9-12 17-12 25a12 12 0 0 0 24 0C36 22 31 14 24 5z" fill="#d7a24f" stroke="#77542c" stroke-width="2"/><path d="M18 31c2 4 8 5 12 1" fill="none" stroke="#f8dfaa" stroke-width="2"/></svg></i></div>
+<div class="resource-card waa-resource-uranium"><span>اورانیوم</span><strong id="infraUranium">۰</strong><small>بدون تغییر</small><i class="waa-resource-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#b9c9a0" stroke="#5b7054" stroke-width="2"/><circle cx="24" cy="24" r="4" fill="#526b4c"/><path d="M24 7l5 10-5 3-5-3zM41 24l-10 5-3-5 3-5zM24 41l-5-10 5-3 5 3zM7 24l10-5 3 5-3 5z" fill="#e2d58c" stroke="#647b57" stroke-width="1.5"/></svg></i></div>
 </div>
 <div class="tabs waa-infra-category-tabs">
 <button class="tab" data-infra-category="resources">منابع <small>0/6</small></button>
@@ -24163,6 +24163,13 @@ function buildingVectorMarkup(building){
  if(/mobilization_center|manpower_barracks|war_university/.test(k))return svg('<g stroke="#557286" stroke-width="2.2" stroke-linejoin="round"><path d="M8 48V23l28-16 28 16v25z" fill="#9eb9c8"/><path d="M27 48V31h18v17M15 25h42" fill="none"/><path d="M33 14h6v8h-6z" fill="#e5c779"/></g>');
  if(/airfield|aircraft_industry/.test(k))return svg('<g stroke="#567487" stroke-width="2.2" stroke-linejoin="round"><path d="M6 42L66 13M9 49L69 20" stroke="#8caebe" stroke-width="6"/><path d="M36 9v33M29 17h14M29 29h14" stroke="#f0d17b" stroke-width="2.5"/><path d="M7 49h58" fill="none"/></g>');
  if(/port|shipyard/.test(k))return svg('<g stroke="#567487" stroke-width="2.2" stroke-linejoin="round"><path d="M7 36h58l-9 13H18z" fill="#75a8b8"/><path d="M20 33V8h3v25M22 12h29v3H22M51 13v20" fill="none"/><path d="M8 52q8-5 16 0t16 0 16 0" fill="none" stroke="#61b6d2"/></g>');
+ if(k==="airfield")return svg('<g stroke="#587486" stroke-width="2.2" stroke-linejoin="round"><path d="M5 45L66 13M9 51L70 19" stroke="#718b9b" stroke-width="5"/><path d="M14 37l10-5 5-9 7 2-2 8 12 4-1 4-15-2-9 7z" fill="#dce8ee"/><path d="M49 8h13v9H49zM52 8V5h7v3" fill="#a9c2ce"/></g>');
+ if(k==="barracks")return svg('<g stroke="#587486" stroke-width="2.2" stroke-linejoin="round"><path d="M7 25l29-17 29 17v24H7z" fill="#9bb6c3"/><path d="M15 27h42M18 27v18m12-18v18m12-18v18m10-18v18" fill="none"/><path d="M26 17h20v7H26z" fill="#d7c58d"/><path d="M33 17v-6h7v6" fill="none"/></g>');
+ if(k==="missile_depot")return svg('<g stroke="#587386" stroke-width="2.2" stroke-linejoin="round"><path d="M7 25l29-17 29 17v25H7z" fill="#9fb7c4"/><path d="M14 29h44v17H14z" fill="#607f91"/><path d="M19 29V17h18v12" fill="#c8d6dd"/><path d="M42 35c4-5 8-5 11 0l-2 8H44z" fill="#dce6eb"/><path d="M46 35l2-7 3 7" fill="#e2bb72"/></g>');
+ if(k==="port")return svg('<g stroke="#587486" stroke-width="2.2" stroke-linejoin="round"><path d="M6 38h60l-9 11H17z" fill="#6fa5b7"/><path d="M12 34V8h4v26M14 12h36v4H14M50 14v20" fill="none"/><path d="M23 27h23l5 7H18z" fill="#c2d3dc"/><path d="M8 53q8-5 16 0t16 0 16 0" fill="none" stroke="#65b7d1"/></g>');
+ if(k==="armor_factory")return svg('<g stroke="#587486" stroke-width="2.2" stroke-linejoin="round"><path d="M6 47V25l15 8V23l15 10V18l29 13v16z" fill="#9db7c4"/><path d="M47 18V6h9v16M13 39h9v8h-9m15-8h9v8h-9m15-8h9v8h-9" fill="#3f5d70"/><path d="M20 20h17l5 6H16z" fill="#d5c18b"/></g>');
+ if(k==="missile_factory")return svg('<g stroke="#587486" stroke-width="2.2" stroke-linejoin="round"><path d="M6 47V24l18 9V23l17 10V15l25 13v19z" fill="#a4bdc9"/><path d="M48 15V5h9v14M14 40h8v7h-8m14-7h8v7h-8" fill="#3e5d70"/><path d="M43 9c4 4 5 8 4 13h-8c-1-5 0-9 4-13z" fill="#e1e7eb"/><path d="M39 19l-4 5 5-1m6-4 4 5-5-1" fill="#d9a36f"/></g>');
+ if(k==="shipyard")return svg('<g stroke="#587486" stroke-width="2.2" stroke-linejoin="round"><path d="M5 43h62l-8 9H14z" fill="#6f9eae"/><path d="M12 39V13h4v26M14 17h40v4H14M54 19v20" fill="none"/><path d="M23 33h28l5 6H18z" fill="#d0dce2"/><path d="M28 33V24h15v9M33 24v-5h6v5" fill="#91adba"/><path d="M7 55q8-4 16 0t16 0 16 0" fill="none" stroke="#65b7d1"/></g>');
  if(/missile_depot|missile_factory/.test(k))return svg('<g stroke="#587386" stroke-width="2.2" stroke-linejoin="round"><path d="M12 48V24l24-16 24 16v24z" fill="#a5bdca"/><path d="M28 48V31h16v17" fill="#526f83"/><path d="M36 10c6 6 8 12 6 20H30c-2-8 0-14 6-20z" fill="#e1e7eb"/></g>');
  if(/barracks|armor_factory/.test(k))return svg('<g stroke="#587386" stroke-width="2.2" stroke-linejoin="round"><path d="M8 48V24l28-17 28 17v24z" fill="#a4bdc9"/><path d="M27 48V31h18v17M15 27h42" fill="none"/><path d="M32 16h8v8h-8z" fill="#e1c77f"/></g>');
  return svg('<g stroke="#5a7789" stroke-width="2.2" stroke-linejoin="round"><path d="M8 48V23l28-16 28 16v25z" fill="#a5bdca"/><path d="M25 48V31h22v17M15 27h42" fill="none"/><circle cx="36" cy="18" r="4" fill="#e5ca83"/></g>');
@@ -32107,4 +32114,36 @@ body:has(#managementPage.active) header.topbar.waa-reference-topbar .home-header
  #infrastructurePage .waa-infra-category-tabs{gap:7px!important;padding:10px!important;border-radius:21px!important}
  #infrastructurePage .waa-infra-category-tabs .tab{min-height:61px!important;font-size:10px!important}
 }
+</style>
+
+
+<style id="waa-resource-and-tabs-icon-refresh-20261229">
+/* Four resources: unique, category-specific vector emblems */
+#infrastructurePage .waa-infra-resource-grid .resource-card{position:relative;overflow:hidden;padding:12px 12px 48px!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card .waa-resource-symbol{position:absolute;right:11px;bottom:7px;display:grid;place-items:center;width:42px;height:42px;margin:0;font-style:normal;opacity:.98}
+#infrastructurePage .waa-infra-resource-grid .resource-card .waa-resource-symbol svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 3px #0003)}
+#infrastructurePage .waa-infra-resource-grid .resource-card.waa-resource-iron{background:linear-gradient(145deg,#293b49,#172832)!important;border-color:#58798a!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card.waa-resource-food{background:linear-gradient(145deg,#344735,#1d3025)!important;border-color:#6e956a!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card.waa-resource-oil{background:linear-gradient(145deg,#4a3828,#2c211b)!important;border-color:#a47b4d!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card.waa-resource-uranium{background:linear-gradient(145deg,#394632,#202c25)!important;border-color:#839b62!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card span{color:#e2e8e8!important;font-weight:800}
+#infrastructurePage .waa-infra-resource-grid .resource-card strong{color:#fff!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card small{color:#b7c5c6!important}
+#infrastructurePage .waa-infra-category-tabs{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:0!important;margin:13px 0!important;border-radius:0!important;
+}
+#infrastructurePage .waa-infra-category-tabs [data-infra-category]{
+ border:1px solid #625477!important;
+ background:linear-gradient(145deg,#282238,#1c192b)!important;
+ color:#d7cce8!important;box-shadow:0 3px 9px #0003!important;
+}
+#infrastructurePage .waa-infra-category-tabs [data-infra-category].active{
+ background:linear-gradient(135deg,#665080,#423454)!important;
+ border-color:#a68ac6!important;color:#fff!important;
+}
+#infrastructurePage .waa-infra-category-tabs [data-infra-category] small{margin-right:4px;opacity:.75}
+#infrastructurePage .military-infra-cards .waa-building-icon-frame{flex:0 0 48px;width:48px;height:44px;display:grid;place-items:center;border-radius:10px;background:#ffffff12;border:1px solid #ffffff20}
+#infrastructurePage .military-infra-cards .building-vector{width:44px;height:36px;display:block}
+#infrastructurePage .military-infra-cards .waa-building-main{display:flex;align-items:center;gap:9px}
 </style>
