@@ -6802,7 +6802,7 @@ body:has(#worldPage.active) .topbar,body:has(#countryPage.active) .topbar{
 @media(max-width:390px){.diplomacy-detail-grid .diplomacy-deploy-card{min-height:145px}}
 </style>
 <link rel="stylesheet" href="assets/diplomacy-reference.css?v=20261224-ref1">
-</head>
+<style id="waa-multi-installation-ui">.waa-multi-installation-card .waa-installation-list{display:grid;gap:8px;margin:12px 0}.waa-installation-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(115,157,190,.25);border-radius:12px;background:rgba(9,24,39,.45)}.waa-installation-row strong,.waa-installation-row small{display:block}.waa-installation-row strong{font-size:12px;color:var(--text-primary,#eef6ff)}.waa-installation-row small,.waa-installation-empty{font-size:10px;color:var(--text-secondary,#9fb4c7);margin-top:4px}.waa-installation-row .btn{white-space:nowrap;min-width:100px}</style></head>
 
 <body>
 <div class="container">
@@ -24206,6 +24206,18 @@ if(!box)return;
 if(!list.length){box.className="empty-queue";box.textContent="ساختمانی در این دسته تعریف نشده است.";return;}
 box.className="building-grid";
 const renderBuilding=b=>{
+ if(["airfield","barracks","missile_depot"].includes(b.key)){
+  const rows=(state.infraData?.infrastructure||[]).filter(row=>row.building_key===b.key&&Number(row.quantity)>0);
+  const active=hasActiveBuildingOrder(b.key);
+  const instances=rows.map((row,index)=>{
+   const level=Math.max(1,Math.min(3,Number(row.level)||1));
+   const busy=getConstructionOrders().some(o=>o.building_key===b.key&&o.target_infrastructure_id===row.id&&["queued","constructing"].includes(String(o.status||"").toLowerCase()));
+   const place=row.province_name||"مکان ثبت‌شده";
+   const up=level<3&&!busy?'<button class="btn btn-primary" data-upgrade-instance="'+b.key+'" data-infrastructure-id="'+row.id+'">ارتقا به سطح '+fa(level+1)+'</button>':'<button class="btn btn-quiet" disabled>'+(busy?"در حال ارتقا":"حداکثر سطح ۳")+'</button>';
+   return '<div class="waa-installation-row"><div><strong>'+escapeHTML(b.name)+' '+fa(index+1)+'</strong><small>استان: '+escapeHTML(place)+' • سطح '+fa(level)+' از ۳</small></div>'+up+'</div>';
+  }).join("");
+  return '<article class="building-card waa-unified-building-card waa-multi-installation-card"><div class="waa-building-main"><div class="building-vector-wrap waa-building-icon-frame">'+buildingVectorMarkup(b)+'</div><div class="waa-building-center"><div class="building-name">'+escapeHTML(b.name)+'</div><div class="waa-building-level-row"><span>'+fa(rows.length)+' مورد ساخته‌شده</span></div><div class="waa-building-chips"><span class="waa-building-chip">ساخت چندگانه در استان‌ها</span></div></div></div><div class="waa-installation-list">'+(instances||'<small class="waa-installation-empty">هنوز موردی ساخته نشده است.</small>')+'</div><button class="btn btn-primary" data-build="'+b.key+'" '+(active?"disabled":"")+'>'+(active?"در صف عملیات":"＋ ساخت مورد جدید")+'</button></article>';
+ }
  const built=hasBuilding(b.key),active=hasActiveBuildingOrder(b.key);
  const level=built?getBuildingLevel(b.key):0;
  const multiplier=level===1?1:level===2?1.5:2;
@@ -24271,11 +24283,12 @@ if(category==="military"){
 }
 box.querySelectorAll("[data-build]").forEach(btn=>btn.addEventListener("click",()=>buildInfrastructure(btn.dataset.build)));
 box.querySelectorAll("[data-upgrade]").forEach(btn=>btn.addEventListener("click",()=>upgradeInfrastructure(btn.dataset.upgrade)));
+box.querySelectorAll("[data-upgrade-instance]").forEach(btn=>btn.addEventListener("click",()=>upgradeInfrastructure(btn.dataset.upgradeInstance,btn.dataset.infrastructureId)));
 }
 async function buildInfrastructure(key){
 const item=Object.values(buildingCatalog).flat().find(b=>b.key===key);
 if(!item||state.infraBusy)return;
-if(hasBuilding(key)){alert("این ساختمان قبلاً ساخته شده است؛ از گزینه ارتقا استفاده کن.");return;}
+if(hasBuilding(key)&&!["airfield","barracks","missile_depot"].includes(key)){alert("این ساختمان قبلاً ساخته شده است؛ از گزینه ارتقا استفاده کن.");return;}
 if(!confirm(`ساخت «${item.name}» با هزینه ${money(item.price)} ثبت شود؟`))return;
 state.infraBusy=true;
 document.querySelectorAll("[data-build],[data-upgrade]").forEach(b=>b.disabled=true);
@@ -24290,11 +24303,12 @@ alert("سفارش ساخت ثبت شد.");
 finally{state.infraBusy=false;document.querySelectorAll("[data-build],[data-upgrade]").forEach(b=>b.disabled=false);}
 }
 
-async function upgradeInfrastructure(key){
+async function upgradeInfrastructure(key,infrastructureId=null){
 const item=Object.values(buildingCatalog).flat().find(b=>b.key===key);
 if(!item||state.infraBusy)return;
-const level=getBuildingLevel(key);
-if(!hasBuilding(key)||level>=3){alert("این ساختمان قابل ارتقا نیست.");return;}
+const selectedRow=infrastructureId?(state.infraData?.infrastructure||[]).find(row=>row.id===infrastructureId):null;
+const level=selectedRow?Math.max(1,Math.min(3,Number(selectedRow.level)||1)):getBuildingLevel(key);
+if((infrastructureId&&!selectedRow)||(!infrastructureId&&!hasBuilding(key))||level>=3){alert("این ساختمان قابل ارتقا نیست.");return;}
 if(hasActiveBuildingOrder(key)){alert("برای این ساختمان یک عملیات در حال انجام است.");return;}
 const target=level+1;
 const factor=target===2?1.5:2;
@@ -24304,7 +24318,7 @@ if(!confirm(`ارتقای «${item.name}» به سطح ${fa(target)} ثبت شو
 state.infraBusy=true;
 document.querySelectorAll("[data-build],[data-upgrade]").forEach(b=>b.disabled=true);
 try{
-await infrastructureCommand("upgrade",key,{target_level:target});
+await infrastructureCommand("upgrade",key,{target_level:target,...(infrastructureId?{infrastructure_id:infrastructureId}:{})});
 const latest=await infrastructureCommand("state");
 state.infraData=latest;
 if(latest.country)state.snapshot={...(state.snapshot||{}),country:{...(state.snapshot?.country||{}),...latest.country}};
