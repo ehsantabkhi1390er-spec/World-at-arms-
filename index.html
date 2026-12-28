@@ -20729,19 +20729,19 @@ SHRP2BhGoAAAAABJRU5ErkJggg==
 <button class="back-button" id="backInfrastructure">← بازگشت به خانه</button>
 <div class="panel waa-infrastructure-main-panel">
 <div class="section-title"><h3>ساختمان‌های کشور</h3><small>BUILDINGS</small></div>
-<div class="tabs waa-infra-category-tabs">
-<button class="tab active" data-infra-category="military">نظامی</button>
-<button class="tab" data-infra-category="electricity">برق</button>
-<button class="tab" data-infra-category="manpower">نیروی انسانی</button>
-<button class="tab" data-infra-category="resources">منابع</button>
-<button class="tab" data-infra-category="welfare">رفاه</button>
-<button class="tab" data-infra-category="intelligence">سازمان اطلاعات</button>
-</div>
 <div class="resource-grid waa-infra-resource-grid" aria-label="منابع کشور">
-<div class="resource-card"><span>⛓️ آهن</span><strong id="infraIron">۰</strong><small>موجودی</small></div>
-<div class="resource-card"><span>🛢️ نفت</span><strong id="infraOil">۰</strong><small>موجودی</small></div>
-<div class="resource-card"><span>🌾 غذا</span><strong id="infraFood">۰</strong><small>موجودی</small></div>
-<div class="resource-card waa-uranium-resource"><span>☢️ اورانیوم</span><strong id="infraUranium">۰</strong><small>موجودی</small></div>
+<div class="resource-card waa-resource-iron"><span>آهن</span><strong id="infraIron">۰</strong><small>بدون تغییر</small><i aria-hidden="true">▱</i></div>
+<div class="resource-card waa-resource-food"><span>غذا</span><strong id="infraFood">۰</strong><small>بدون تغییر</small><i aria-hidden="true">♟</i></div>
+<div class="resource-card waa-resource-oil"><span>نفت</span><strong id="infraOil">۰</strong><small>بدون تغییر</small><i aria-hidden="true">♟</i></div>
+<div class="resource-card waa-resource-uranium"><span>اورانیوم</span><strong id="infraUranium">۰</strong><small>بدون تغییر</small><i aria-hidden="true">◉</i></div>
+</div>
+<div class="tabs waa-infra-category-tabs">
+<button class="tab" data-infra-category="resources">منابع <small>0/6</small></button>
+<button class="tab" data-infra-category="manpower">نیروی انسانی <small>0/8</small></button>
+<button class="tab" data-infra-category="electricity">برق <small>0/5</small></button>
+<button class="tab" data-infra-category="intelligence">سازمان اطلاعات <small>0/1</small></button>
+<button class="tab" data-infra-category="welfare">رفاه <small>0/5</small></button>
+<button class="tab active" data-infra-category="military">نظامی <small>0/10</small></button>
 </div>
 <div id="buildingList" class="building-grid"></div>
 </div>
@@ -32037,59 +32037,74 @@ body:has(#managementPage.active) header.topbar.waa-reference-topbar .home-header
 
 
 <style id="waa-infrastructure-tabs-four-resources-final-20261229">
-/* Keep the six infrastructure categories first, with exactly four resource cards directly below. */
-#infrastructurePage .waa-infrastructure-main-panel{padding-top:13px!important}
+/* Match the supplied mobile reference: four resource tiles, then six category tiles. */
+#infrastructurePage .waa-infrastructure-main-panel{padding:13px!important}
 #infrastructurePage .waa-infrastructure-main-panel>.section-title{margin:2px 0 8px!important}
-#infrastructurePage .waa-infra-category-tabs{
-  display:grid!important;
-  grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:7px!important;
-  margin:7px 0 9px!important;
-  padding:0!important;
-  overflow:visible!important;
-}
-#infrastructurePage .waa-infra-category-tabs .tab{
-  min-width:0!important;
-  min-height:43px!important;
-  padding:8px 5px!important;
-  border-radius:12px!important;
-  border:1px solid #78618d!important;
-  background:linear-gradient(145deg,#392747 0%,#281b38 100%)!important;
-  color:#d8c8e4!important;
-  font-size:11px!important;
-  font-weight:800!important;
-  box-shadow:inset 0 1px #ffffff12,0 3px 8px #0003!important;
-}
-#infrastructurePage .waa-infra-category-tabs .tab.active{
-  background:linear-gradient(135deg,#72518b 0%,#4a315f 100%)!important;
-  border-color:#d7b96e!important;
-  color:#ffe4a0!important;
-  box-shadow:inset 0 1px #ffffff26,0 0 0 1px #d7b96e35,0 4px 11px #0004!important;
-}
 #infrastructurePage .waa-infra-resource-grid{
-  display:grid!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  gap:8px!important;
-  margin:0 0 13px!important;
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;margin:0 0 12px!important;
 }
 #infrastructurePage .waa-infra-resource-grid .resource-card{
-  min-width:0!important;
-  min-height:100px!important;
-  aspect-ratio:auto!important;
-  padding:11px 8px!important;
-  border-radius:15px!important;
-  border:1px solid #9876a8!important;
-  background:linear-gradient(145deg,#49345b 0%,#30213f 58%,#21172f 100%)!important;
-  color:#f0e5f5!important;
-  box-shadow:inset 0 1px #ffffff16,0 7px 18px #0005!important;
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ justify-content:center!important;align-items:flex-end!important;text-align:right!important;
+ min-width:0!important;min-height:145px!important;aspect-ratio:auto!important;
+ padding:15px 65px 13px 12px!important;border-radius:22px!important;
+ box-shadow:inset 0 1px #ffffff18,0 6px 15px #0004!important;
 }
-#infrastructurePage .waa-infra-resource-grid .resource-card span{color:#d9c6e8!important;font-size:11px!important;font-weight:800!important}
-#infrastructurePage .waa-infra-resource-grid .resource-card strong{color:#f3d991!important;font-size:clamp(17px,4vw,23px)!important}
-#infrastructurePage .waa-infra-resource-grid .resource-card small{color:#bda9ce!important;font-size:10px!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card span{font-size:13px!important;font-weight:800!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card strong{font-size:clamp(23px,5vw,34px)!important;line-height:1.2!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card small{
+ margin-top:10px!important;padding:7px 12px!important;border-radius:20px!important;
+ background:#ffffff12!important;font-size:10px!important;color:#c9b9d6!important
+}
+#infrastructurePage .waa-infra-resource-grid .resource-card i{
+ position:absolute!important;right:13px!important;top:50%!important;transform:translateY(-50%)!important;
+ display:grid!important;place-items:center!important;width:54px!important;height:54px!important;
+ border-radius:20px!important;font-style:normal!important;font-size:27px!important;
+ background:#ffffff13!important;border:1px solid #ffffff25!important
+}
+#infrastructurePage .waa-resource-iron{background:linear-gradient(145deg,#352447,#21162f)!important;border:1px solid #65547e!important}
+#infrastructurePage .waa-resource-iron span{color:#c7b9d7!important}
+#infrastructurePage .waa-resource-iron i{color:#aeb8d3!important}
+#infrastructurePage .waa-resource-food{background:linear-gradient(145deg,#292a36,#20202d)!important;border:1px solid #64634e!important}
+#infrastructurePage .waa-resource-food span{color:#d5c9d8!important}
+#infrastructurePage .waa-resource-food i{color:#9edb7c!important;border-color:#78965d!important}
+#infrastructurePage .waa-resource-oil{background:linear-gradient(145deg,#38243a,#261a30)!important;border:1px solid #73506c!important}
+#infrastructurePage .waa-resource-oil span{color:#d8c1d9!important}
+#infrastructurePage .waa-resource-oil i{color:#e6ad67!important;border-color:#a87954!important}
+#infrastructurePage .waa-resource-uranium{background:linear-gradient(145deg,#233640,#1b2935)!important;border:1px solid #477d78!important}
+#infrastructurePage .waa-resource-uranium span{color:#c8d7d9!important}
+#infrastructurePage .waa-resource-uranium i{color:#64d9b0!important;border-color:#438d7d!important}
+#infrastructurePage .waa-infra-resource-grid .resource-card strong{color:#fff!important}
+#infrastructurePage .waa-infra-category-tabs{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:9px!important;margin:0 0 13px!important;padding:13px!important;
+ border-radius:23px!important;border:1px solid #45334f!important;
+ background:linear-gradient(145deg,#1d1428,#21172e)!important;
+ overflow:visible!important;
+}
+#infrastructurePage .waa-infra-category-tabs .tab{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:3px!important;min-width:0!important;min-height:61px!important;padding:8px 4px!important;
+ border:1px solid transparent!important;border-radius:14px!important;
+ background:transparent!important;color:#b9a9c5!important;
+ font-size:11px!important;font-weight:850!important;white-space:normal!important;
+ box-shadow:none!important;
+}
+#infrastructurePage .waa-infra-category-tabs .tab small{
+ color:#9889a7!important;font-size:10px!important;font-weight:700!important
+}
+#infrastructurePage .waa-infra-category-tabs .tab.active{
+ background:linear-gradient(145deg,#773ac1,#51218c)!important;
+ border-color:#8152bd!important;color:#fff!important;
+ box-shadow:0 5px 16px #6228a866,inset 0 1px #ffffff24!important
+}
+#infrastructurePage .waa-infra-category-tabs .tab.active small{color:#eee0ff!important}
 @media(max-width:520px){
-  #infrastructurePage .waa-infra-category-tabs{gap:6px!important;margin-bottom:8px!important}
-  #infrastructurePage .waa-infra-category-tabs .tab{min-height:40px!important;font-size:10px!important;padding:7px 3px!important}
-  #infrastructurePage .waa-infra-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-  #infrastructurePage .waa-infra-resource-grid .resource-card{min-height:91px!important;padding:10px!important}
+ #infrastructurePage .waa-infra-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #infrastructurePage .waa-infra-resource-grid .resource-card{min-height:145px!important;padding:13px 58px 12px 9px!important;border-radius:21px!important}
+ #infrastructurePage .waa-infra-resource-grid .resource-card i{right:10px!important;width:49px!important;height:49px!important;font-size:24px!important}
+ #infrastructurePage .waa-infra-category-tabs{gap:7px!important;padding:10px!important;border-radius:21px!important}
+ #infrastructurePage .waa-infra-category-tabs .tab{min-height:61px!important;font-size:10px!important}
 }
 </style>
