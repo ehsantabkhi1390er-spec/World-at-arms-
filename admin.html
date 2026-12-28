@@ -793,6 +793,51 @@ body:after{
 @media(max-width:850px){.command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.command-card{min-height:168px;padding:17px;border-radius:23px}}
 @media(max-width:480px){.command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.command-card{min-height:164px;padding:13px;border-radius:20px}.command-card strong{font-size:13px}.command-card small{font-size:9px}.command-icon{width:41px;height:41px;font-size:21px}.command-welcome{padding:20px}.command-welcome h2{font-size:19px}}
 </style>
+
+<style id="world-at-arms-command-visual-refresh">
+:root{--bg:#080d1c;--panel:#111a31;--panel2:#172541;--line:#34486d;--text:#f4f7ff;--muted:#a9b8d5;--blue:#69d9ff;--cyan:#59e2d0;--purple:#a98cff;--green:#62e0b1;--red:#ff7899;--gold:#ffd27b;--waa-glow:rgba(78,207,255,.18)}
+html,body{background:#080d1c!important;color:#f4f7ff!important}
+body:before{background:radial-gradient(ellipse at 12% 8%,#244c83 0,transparent 34%),radial-gradient(ellipse at 88% 18%,#462d77 0,transparent 32%),radial-gradient(ellipse at 52% 100%,#0d5967 0,transparent 38%),linear-gradient(145deg,#070b18,#101a31 55%,#090f20)!important;opacity:1!important}
+#space{opacity:.16!important}.orb{opacity:.25!important;filter:blur(100px)!important}
+#app .side{background:linear-gradient(180deg,#0e1930f7,#0a1226f7)!important;border-color:#49658d88!important;box-shadow:inset -1px 0 #72dfff18,12px 0 42px #0005!important}
+#app .brand{padding-bottom:22px!important;border-bottom:1px solid #6c8ab333!important}
+#app .logo{background:linear-gradient(135deg,#a98cff,#55d9e8 58%,#5de0b0)!important;color:#071321!important;box-shadow:0 0 30px #65d9ff44!important}
+#app .top{background:linear-gradient(105deg,#142443ed,#17213bed 55%,#202449ed)!important;border:1px solid #5b77a866!important;border-radius:18px!important;box-shadow:0 12px 36px #0003!important}
+#app .nav-section{margin:8px 0 13px!important;padding:8px!important;border:1px solid #627eaa20!important;border-radius:16px!important;background:linear-gradient(140deg,#14213b77,#0c172b55)!important}
+#app .nav-group{color:#d9e8ff!important;font-weight:900!important}
+#app .nav button:hover,#app .nav button.active{background:linear-gradient(100deg,#7457d65c,#1c9eb15c)!important;border-color:#8e9cff88!important;color:#fff!important;box-shadow:inset 0 0 20px #7e9dff14,0 0 18px #58dfff18!important}
+#pageContent{padding:18px!important}
+#pageContent .admin-page-shell{max-width:1500px;margin:0 auto}
+#pageContent .page-hero{position:relative;overflow:hidden;padding:26px 28px!important;border:1px solid #7188c477!important;border-radius:25px!important;background:linear-gradient(112deg,#172746 0%,#20264b 48%,#10374a 100%)!important;box-shadow:0 18px 48px #0005,0 0 30px #5f8fff12!important}
+#pageContent .page-hero:after{content:"";position:absolute;width:270px;height:270px;left:-75px;top:-150px;border:1px solid #83e7ff44;border-radius:50%;box-shadow:0 0 0 22px #83e7ff0c,0 0 0 48px #83e7ff08;pointer-events:none}
+#pageContent .page-icon{background:linear-gradient(145deg,#8c7aff,#45c7dc)!important;color:#09162a!important;box-shadow:0 0 28px #62dfff40!important;border:1px solid #b8eaff88!important}
+#pageContent .page-heading h2{color:#fff!important;text-shadow:0 3px 22px #0005!important}
+#pageContent .page-heading p,#pageContent .page-crumb{color:#b6c8e8!important}
+#pageContent .page-live{color:#8cebd9!important}
+#pageContent .page-hero-line{background:linear-gradient(90deg,#7c6cff,#4fd7e5,#64e3bb,transparent)!important}
+#pageContent .panel,#pageContent .stat,#pageContent .country-admin-card,#pageContent .paid-country-row{background:linear-gradient(145deg,#182847f5,#111c34f5 65%,#142c3c)!important;border:1px solid #637da94d!important;color:#f3f7ff!important;box-shadow:0 13px 32px #0004,inset 0 1px #ffffff08!important;border-radius:20px!important}
+#pageContent .panel-head{border-color:#7188b344!important;color:#eaf3ff!important}
+#pageContent .stat .cap,#pageContent .muted,#pageContent .field label{color:#b0c1df!important}
+#pageContent input,#pageContent select,#pageContent textarea{background:#0b152a!important;color:#f3f7ff!important;border:1px solid #536b92!important;border-radius:11px!important}
+#pageContent input:focus,#pageContent select:focus,#pageContent textarea:focus{border-color:#63d8ef!important;box-shadow:0 0 0 3px #63d8ef24!important}
+#pageContent .btn,#app button.btn{background:linear-gradient(120deg,#26365b,#1a5570)!important;color:#f4f8ff!important;border:1px solid #6a9cbd88!important;border-radius:11px!important;box-shadow:0 5px 16px #0003!important}
+#pageContent .btn.primary,#app button.btn.primary{background:linear-gradient(110deg,#7257df,#378fca 58%,#35bdb8)!important;border:0!important;color:#fff!important;box-shadow:0 7px 22px #4c9bd944!important}
+#pageContent .btn.good{background:linear-gradient(110deg,#145b4c,#1a987c)!important;color:#eafff8!important}
+#pageContent .btn.danger{background:linear-gradient(110deg,#6a2947,#b64d70)!important;color:#fff!important}
+#pageContent .btn.gold{background:linear-gradient(110deg,#65471c,#b58a3d)!important;color:#fff8df!important}
+#pageContent th{background:#1d3152!important;color:#c9e8ff!important}#pageContent td,#pageContent th{border-color:#6e83aa35!important}#pageContent tbody tr:hover{background:#70dfff0c!important}
+#pageContent .notice{background:linear-gradient(110deg,#26355b88,#183d4b88)!important;border:1px solid #6d8bce66!important;color:#d9eaff!important;border-radius:14px!important}
+#pageContent .gift-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+#pageContent .gift-card{border-radius:22px!important;min-height:220px!important;box-shadow:0 16px 35px #0004!important}
+#pageContent .gift-card.diamond{background:linear-gradient(145deg,#193c63,#15547b)!important;border-color:#63caff!important;color:#eaf8ff!important}
+#pageContent .gift-card.money{background:linear-gradient(145deg,#16483f,#176b5a)!important;border-color:#61dfb0!important;color:#eafff5!important}
+#pageContent .gift-card.vip{background:linear-gradient(145deg,#57351e,#8b4b28)!important;border-color:#ffc078!important;color:#fff3e5!important}
+#pageContent .gift-selected-country{background:#132d43!important;border-color:#5c9cae!important;color:#d9faff!important;border-radius:13px!important}
+#modalRoot .modal{background:linear-gradient(145deg,#1b2846,#101b31)!important;color:#f4f7ff!important;border:1px solid #7388c477!important}
+.toast{background:#172440!important;color:#fff!important;border:1px solid #6f9fc2!important}
+@media(max-width:850px){#pageContent{padding:12px!important}#pageContent .gift-cards{grid-template-columns:1fr!important}#pageContent .page-hero{padding:19px!important}}
+</style>
+
 </head>
 <body>
 <canvas id="space"></canvas>
