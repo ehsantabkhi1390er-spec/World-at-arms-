@@ -1009,26 +1009,7 @@ document.querySelectorAll('[data-open-page]').forEach(b=>b.onclick=()=>navigate(
 const back=$('[data-command-home]');if(back)back.onclick=()=>navigate('dashboard').catch(fail);
 return;
 }
-if(false){
-  const [pr,wa,msg,logs,tx,res]=await Promise.all([
-   table('purchase_requests'),table('admin_warnings'),table('game_messages'),
-   table('activity_logs'),table('wallet_transactions'),table('resolutions')
-  ]);
-  const stats=[
-   ['جهان‌ها',worlds.length,'🌐'],['کشورها',countries.length,'🏳'],
-   ['بازیکنان',countries.filter(c=>c.player_telegram_id).length,'👤'],
-   ['خریدهای در انتظار',pr.filter(x=>x.status==='pending').length,'💳'],
-   ['اخطارهای فعال',wa.filter(x=>x.status==='active'&&['level_1','level_2','level_3'].includes(x.level)).length,'⚑'],
-   ['پیام‌های صف',msg.filter(x=>x.status==='queued').length,'✉'],
-   ['تراکنش‌ها',tx.length,'◉'],['قطعنامه‌ها',res.length,'▤']
-  ];
-  html=`<div class="stats">${stats.map(s=>`<div class="stat"><div class="cap">${s[2]} ${s[0]}</div><strong>${fa(s[1])}</strong></div>`).join('')}</div>`;
-  html+=panel('وضعیت جهان‌ها',tableHTML(['نام جهان','وضعیت','کشورها','بازیکنان','تاریخ ساخت'],
-   worlds.map(w=>`<tr><td>${esc(w.name)}</td><td>${pill(w.status)}</td><td>${fa(countries.filter(c=>c.world_id===w.id&&c.is_major===true).length)}</td><td>${fa(countries.filter(c=>c.world_id===w.id&&c.player_telegram_id).length)}</td><td>${date(w.created_at)}</td></tr>`)));
-  html+=panel('آخرین فعالیت‌ها',tableHTML(['نوع','توضیحات','تاریخ'],
-   logs.slice(0,8).map(x=>`<tr><td>${esc(x.event_type)}</td><td>${esc(x.description)}</td><td>${date(x.created_at)}</td></tr>`)));
- }
- if(page==='worlds'){
+if(page==='worlds'){
   html=panel('ساخت جهان','<div class="grid2"><div class="field"><label>نام جهان</label><input id="newWorldName" placeholder="مثلاً Europe 1936"></div><div class="field"><label>توضیحات</label><input id="newWorldDesc" placeholder="توضیحات جهان"></div></div><button class="btn primary" id="createWorld">+ ساخت جهان</button>');
   html+=panel('فهرست جهان‌ها',tableHTML(['جهان','دسترسی','وضعیت بازی','نمایش در فهرست','کشورها','عملیات'],
    worlds.map(w=>`<tr><td>${esc(w.name)}</td><td>${pill(w.status)}</td><td>${w.game_state==='active'?'🟢 فعال':w.game_state==='finished'?'🏁 پایان‌یافته':'🕓 در انتظار شروع'}</td><td>${w.is_listed?'نمایش داده می‌شود':'مخفی'}</td><td>${fa(countries.filter(c=>c.world_id===w.id&&c.is_major===true).length)}</td><td><div class="actions">
