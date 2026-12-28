@@ -1990,40 +1990,38 @@ async function deleteGameMusic(id,path){
 ========================= */
 function bindPageEvents(page){
  const on=(selector,fn)=>{const el=$(selector);if(el)el.onclick=()=>Promise.resolve(fn()).catch(fail)};
+ const change=(selector,fn)=>{const el=$(selector);if(el)el.onchange=fn;return el;};
 
  if(page==='army'){
   const world=$('#armyWorld'),country=$('#armyCountry');
   const refreshTargets=()=>{
+   if(!world||!country)return;
    const list=countries.filter(c=>c.player_telegram_id&&String(c.player_telegram_id).trim()&&(!world.value||c.world_id===world.value));
    country.innerHTML='<option value="">انتخاب فرمانده دریافت‌کننده</option>'+list.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.flag_emoji||'🏳')+' '+esc(c.name)+' — '+esc(c.player_telegram_username||c.player_telegram_id)+'</option>').join('');
    updateArmyGiftBalance().catch(fail);updateArmyMissileBalance().catch(fail);
   };
-  world.onchange=refreshTargets;
-  country.onchange=()=>{updateArmyGiftBalance().catch(fail);updateArmyMissileBalance().catch(fail);};
-  on('#armyGiftBtn',submitArmyAssetsGift);
-  on('#armyMissileGiftBtn',submitArmyMissileGift);
+  if(world)world.onchange=refreshTargets;
+  if(country)country.onchange=()=>{updateArmyGiftBalance().catch(fail);updateArmyMissileBalance().catch(fail);};
+  on('#armyGiftBtn',submitArmyAssetsGift);on('#armyMissileGiftBtn',submitArmyMissileGift);
   updateArmyGiftBalance().catch(fail);updateArmyMissileBalance().catch(fail);
  }
  if(page==='gifts'){
-  const world=$('#giftWorld'),country=$('#giftCountry');
-  const updateGiftTargetInfo=()=>{const selected=countries.find(x=>x.id===country.value);$('#giftTargetInfo').textContent=selected?'🎯 هدیه برای '+selected.name+' • '+(selected.player_telegram_username||selected.player_telegram_id):'ابتدا کشور دارای بازیکن را انتخاب کن.';};
-  world.onchange=()=>{
+  const world=$('#giftWorld'),country=$('#giftCountry'),target=$('#giftTargetInfo');
+  const updateGiftTargetInfo=()=>{const selected=countries.find(x=>String(x.id)===String(country?.value));if(target)target.textContent=selected?'🎯 هدیه برای '+selected.name+' • '+(selected.player_telegram_username||selected.player_telegram_id):'ابتدا کشور دارای بازیکن را انتخاب کن.';};
+  if(world&&country)world.onchange=()=>{
    const list=countries.filter(c=>c.player_telegram_id&&(!world.value||c.world_id===world.value));
    country.innerHTML='<option value="">انتخاب کشور دارای بازیکن</option>'+list.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.flag_emoji||'🏳')+' '+esc(c.name)+' — '+esc(c.player_telegram_username||c.player_telegram_id)+'</option>').join('');
    updateGiftTargetInfo();
   };
-  country.onchange=updateGiftTargetInfo;
-  $('#giftDiamondsBtn').onclick=()=>sendAdminGift('diamonds');
-  $('#giftMoneyBtn').onclick=()=>sendAdminGift('money');
-  $('#giftVipBtn').onclick=()=>sendAdminGift('premium');
+  if(country)country.onchange=updateGiftTargetInfo;
+  on('#giftDiamondsBtn',()=>sendAdminGift('diamonds'));on('#giftMoneyBtn',()=>sendAdminGift('money'));on('#giftVipBtn',()=>sendAdminGift('premium'));
  }
-
  if(page==='worlds'){
   on('#createWorld',createWorld);
   document.querySelectorAll('[data-edit-calendar]').forEach(b=>b.onclick=()=>editWorldCalendar(b.dataset.editCalendar).catch(fail));
   document.querySelectorAll('[data-edit-world]').forEach(b=>b.onclick=()=>editWorld(b.dataset.editWorld));
   document.querySelectorAll('[data-activate-world]').forEach(b=>b.onclick=()=>activateWorld(b.dataset.activateWorld).catch(fail));
-   document.querySelectorAll('[data-toggle-world-listing]').forEach(b=>b.onclick=()=>toggleWorldListing(b.dataset.toggleWorldListing).catch(fail));
+  document.querySelectorAll('[data-toggle-world-listing]').forEach(b=>b.onclick=()=>toggleWorldListing(b.dataset.toggleWorldListing).catch(fail));
   document.querySelectorAll('[data-reset-world]').forEach(b=>b.onclick=()=>resetWorld(b.dataset.resetWorld).catch(fail));
   document.querySelectorAll('[data-delete-world]').forEach(b=>b.onclick=()=>deleteWorld(b.dataset.deleteWorld).catch(fail));
  }
@@ -2035,40 +2033,23 @@ function bindPageEvents(page){
   document.querySelectorAll('[data-reset-country]').forEach(b=>b.onclick=()=>resetCountry(b.dataset.resetCountry).catch(fail));
   document.querySelectorAll('[data-delete-country]').forEach(b=>b.onclick=()=>deleteCountry(b.dataset.deleteCountry).catch(fail));
   document.querySelectorAll('[data-lock-country]').forEach(b=>b.onclick=()=>toggleLock(b.dataset.lockCountry).catch(fail));
-  const search=$('#countrySearch');if(search)search.oninput=()=>{
-   const q=search.value.trim().toLowerCase();
-   document.querySelectorAll('[data-country-card]').forEach(card=>card.style.display=card.textContent.toLowerCase().includes(q)?'':'none');
-   document.querySelectorAll('.country-admin-section').forEach(section=>{
-    const visible=[...section.querySelectorAll('[data-country-card]')].some(card=>card.style.display!=='none');
-    section.style.display=visible?'':'none';
-   });
-  };
+  const search=$('#countrySearch');if(search)search.oninput=()=>{const q=search.value.trim().toLowerCase();document.querySelectorAll('[data-country-card]').forEach(card=>card.style.display=card.textContent.toLowerCase().includes(q)?'':'none');document.querySelectorAll('.country-admin-section').forEach(section=>{const visible=[...section.querySelectorAll('[data-country-card]')].some(card=>card.style.display!=='none');section.style.display=visible?'':'none';});};
  }
-   if(page==='paidCountries'){
-   document.querySelectorAll('[data-save-paid-country]').forEach(b=>b.onclick=()=>savePaidCountry(b.dataset.savePaidCountry,b.closest('[data-paid-row]')).catch(fail));
-   const search=$('#paidCountrySearch');
-   if(search)search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll('[data-paid-row]').forEach(row=>row.style.display=row.textContent.toLocaleLowerCase().includes(q)?'':'none');};
-  }
-if(page==='resources'){
+ if(page==='paidCountries'){
+  document.querySelectorAll('[data-save-paid-country]').forEach(b=>b.onclick=()=>savePaidCountry(b.dataset.savePaidCountry,b.closest('[data-paid-row]')).catch(fail));
+  const search=$('#paidCountrySearch');if(search)search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll('[data-paid-row]').forEach(row=>row.style.display=row.textContent.toLocaleLowerCase().includes(q)?'':'none');};
+ }
+ if(page==='resources'){
   const w=$('#resWorld'),c=$('#resCountry');
-  w.onchange=()=>{
-   c.innerHTML=countrySelect('unused',w.value).replace('<select id="unused">','').replace('</select>','');
-   updateResourceBalance();
-  };
-  c.onchange=updateResourceBalance;
-  $('#resType').onchange=updateResourceBalance;
+  if(w&&c)w.onchange=()=>{c.innerHTML=countrySelect('unused',w.value).replace('<select id="unused">','').replace('</select>','');updateResourceBalance();};
+  if(c)c.onchange=updateResourceBalance;
+  change('#resType',updateResourceBalance);
   on('#resSubmit',submitResourceAdjustment);
-  const search=$('#resourceSearch');
-  if(search)search.oninput=()=>{
-   const q=search.value.toLowerCase();
-   document.querySelectorAll('#pageContent tbody tr').forEach(row=>{
-    row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';
-   });
-  };
+  const search=$('#resourceSearch');if(search)search.oninput=()=>{const q=search.value.toLowerCase();document.querySelectorAll('#pageContent tbody tr').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'':'none');};
  }
  if(page==='players'){
   on('#transferBtn',transferPlayer);
-  const search=$('#playerSearch');if(search)search.oninput=()=>{const q=search.value.toLowerCase();document.querySelectorAll('[data-player-row]').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'':'none')};
+  const search=$('#playerSearch');if(search)search.oninput=()=>{const q=search.value.toLowerCase();document.querySelectorAll('[data-player-row]').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'':'none');};
   document.querySelectorAll('[data-player-detail]').forEach(b=>b.onclick=()=>showPlayerDetail(b.dataset.playerDetail).catch(fail));
  }
  if(page==='wars'){
@@ -2083,44 +2064,27 @@ if(page==='resources'){
  }
  if(page==='settings')on('#saveAdminSettings',saveAdminSettings);
  if(page==='userInfo'){
-  const search=$('#userInfoSearch');
-  if(search)search.oninput=()=>{
-   const q=search.value.toLowerCase();
-   document.querySelectorAll('#pageContent tbody tr').forEach(row=>{
-    row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';
-   });
-  };
+  const search=$('#userInfoSearch');if(search)search.oninput=()=>{const q=search.value.toLowerCase();document.querySelectorAll('#pageContent tbody tr').forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?'':'none');};
  }
  if(page==='purchases')document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>reviewPurchase(b.dataset.review,b.dataset.decision,b.dataset.kind).catch(fail));
  if(page==='economy'){
   const w=$('#ecoWorld'),c=$('#ecoCountry');
-  w.onchange=()=>{c.innerHTML=countrySelect('unused',w.value).replace('<select id="unused">','').replace('</select>','')};
+  if(w&&c)w.onchange=()=>{c.innerHTML=countrySelect('unused',w.value).replace('<select id="unused">','').replace('</select>','');};
   on('#ecoSubmit',submitEconomy);
  }
  if(page==='messages')on('#sendMessage',createMessage);
  if(page==='warnings'){
-  on('#openWarningForm',()=>$('#warningForm').classList.remove('hidden'));
-  on('#cancelWarningForm',()=>$('#warningForm').classList.add('hidden'));
+  on('#openWarningForm',()=>$('#warningForm')?.classList.remove('hidden'));
+  on('#cancelWarningForm',()=>$('#warningForm')?.classList.add('hidden'));
   on('#createWarning',createWarning);
-  const warningPreview=()=>{
-   const level=$('#warnLevel').value;
-   const preview={
-    level_1:'⚠️ اخطار سطح ۱<br>📌 موضوع: فحاشی و توهین<br>📨 پیام رسمی آماده این سطح پس از ثبت، خودکار ارسال می‌شود.',
-    level_2:'🚨 اخطار سطح ۲<br>📌 موضوع: زیر پا گذاشتن قوانین بازی<br>📨 پیام رسمی آماده این سطح پس از ثبت، خودکار ارسال می‌شود.',
-    level_3:'🛡️ اخطار سطح ۳<br>📌 موضوع: تلاش برای سوءاستفاده از باگ‌های بازی<br>📨 پیام رسمی آماده این سطح پس از ثبت، خودکار ارسال می‌شود.'
-   };
-   $('#warningPreview').innerHTML=preview[level];
-  };
-  $('#warnLevel').onchange=warningPreview;
-  warningPreview();
+  const warningPreview=()=>{const level=$('#warnLevel')?.value;const preview={level_1:'⚠️ اخطار سطح ۱<br>📌 موضوع: فحاشی و توهین<br>📨 پیام رسمی آماده این سطح پس از ثبت، خودکار ارسال می‌شود.',level_2:'🚨 اخطار سطح ۲<br>📌 موضوع: زیر پا گذاشتن قوانین بازی<br>📨 پیام رسمی آماده این سطح پس از ثبت، خودکار ارسال می‌شود.',level_3:'🛡️ اخطار سطح ۳<br>📌 موضوع: تلاش برای سوءاستفاده از باگ‌های بازی<br>📨 پیام رسمی آماده این سطح پس از ثبت، خودکار ارسال می‌شود.'};const previewTarget=$('#warningPreview');if(previewTarget)previewTarget.innerHTML=preview[level]||preview.level_1;};
+  change('#warnLevel',warningPreview);if($('#warnLevel')&&$('#warningPreview'))warningPreview();
   document.querySelectorAll('[data-resolve-warning]').forEach(b=>b.onclick=()=>resolveWarning(b.dataset.resolveWarning).catch(fail));
-  const w=$('#warnWorld'),c=$('#warnCountry');
-  w.onchange=()=>{c.innerHTML=countrySelect('unused',w.value).replace('<select id="unused">','').replace('</select>','')};
+  const w=$('#warnWorld'),c=$('#warnCountry');if(w&&c)w.onchange=()=>{c.innerHTML=countrySelect('unused',w.value).replace('<select id="unused">','').replace('</select>','');};
  }
  if(page==='adminMessages'){
   on('#createWarning',createAdminMessage);
-  const w=$('#warnWorld'),c=$('#warnCountry');
-  w.onchange=()=>{c.innerHTML=countrySelect('unused',w.value).replace('<select id="unused">','').replace('</select>','')};
+  const w=$('#warnWorld'),c=$('#warnCountry');if(w&&c)w.onchange=()=>{c.innerHTML=countrySelect('unused',w.value).replace('<select id="unused">','').replace('</select>','');};
  }
  if(page==='resolutions'){
   on('#createResolution',createResolution);
