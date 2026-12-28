@@ -254,11 +254,6 @@ function makeInfrastructureBadge(kind) {
     g.fillStyle="#d9efff"; g.fillRect(-18,8,7,7); g.fillRect(11,8,7,7);
   } else if(kind==="airfield"){
     g.beginPath(); g.moveTo(0,-28); g.lineTo(5,-5); g.lineTo(25,7); g.lineTo(25,13); g.lineTo(5,8); g.lineTo(3,27); g.lineTo(0,30); g.lineTo(-3,27); g.lineTo(-5,8); g.lineTo(-25,13); g.lineTo(-25,7); g.lineTo(-5,-5); g.closePath(); g.fill();
-  } else if(kind==="missile_depot"){
-    g.beginPath(); g.roundRect(-23,-17,46,39,7); g.fill();
-    g.fillStyle="#315b78"; g.fillRect(-15,0,30,22);
-    g.strokeStyle="#d9efff"; g.beginPath(); g.moveTo(-17,-17); g.lineTo(0,-28); g.lineTo(17,-17); g.stroke();
-    g.fillStyle="#d9efff"; g.beginPath(); g.arc(0,-5,4,0,Math.PI*2); g.fill();
   }
   g.restore();
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
@@ -1338,7 +1333,7 @@ canvas.addEventListener("pointerup", (e) => {
   const u = o.userData;
   if(u.isInfrastructureMarker){
     tipEl.className="show infrastructure-tip";
-    const labels={barracks:"پادگان",airfield:"فرودگاه",missile_depot:"انبار موشک"};
+    const labels={barracks:"پادگان",airfield:"فرودگاه"};
     tipEl.textContent=`${labels[u.kind]||u.title} کشور ${u.country_name}\nاستان: ${u.province_name||"—"}`;
   }else{
     tipEl.className="show";
@@ -1395,7 +1390,7 @@ function loop(t) {
   const strategicMarkers = earth.children.filter(marker =>
     (marker.userData?.isMilitaryMarker && marker.userData.ownerVisible) || marker.userData?.isInfrastructureMarker
   );
-  strategicMarkers.sort((a,b) => ({tank:0,plane:1,anchor:2,missile:3,barracks:4,airfield:5,missile_depot:6}[a.userData.kind] ?? 7) - ({tank:0,plane:1,anchor:2,missile:3,barracks:4,airfield:5,missile_depot:6}[b.userData.kind] ?? 7));
+  strategicMarkers.sort((a,b) => ({tank:0,plane:1,anchor:2,missile:3,barracks:4,airfield:5}[a.userData.kind] ?? 6) - ({tank:0,plane:1,anchor:2,missile:3,barracks:4,airfield:5}[b.userData.kind] ?? 6));
   for (const marker of strategicMarkers) {
     const p = projectMarker(marker);
     let show = p.z >= -1 && p.z <= 1;
