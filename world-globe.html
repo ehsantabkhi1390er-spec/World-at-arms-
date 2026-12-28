@@ -498,7 +498,7 @@ function destinationPoint(lat,lng,bearing,angularDistance) {
 function showPlacementArea(data) {
   clearPlacementArea();
   const group=new THREE.Group();
-  const radius=(Number(data.radius_degrees)||2.8)*Math.PI/180;
+  const radius=(Number(data.radius_degrees)||1.25)*Math.PI/180;
   const center=latLng(Number(data.region_lat),Number(data.region_lng),1.017);
   const points=[];
   const segments=72;
@@ -567,7 +567,7 @@ function renderInfrastructureMarkers(rows) {
 }
 
 function startPlacementMode(data) {
-  placementMode={...data,radius_degrees:Number(data.radius_degrees)||2.8};
+  placementMode={...data,radius_degrees:Number(data.radius_degrees)||1.25};
   targetEarthQuaternion=null;
   focusGlobeOn(data.region_lat,data.region_lng);
   showPlacementArea(placementMode);
