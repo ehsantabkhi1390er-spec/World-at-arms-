@@ -533,6 +533,16 @@ tbody tr:hover{background:#1a2b3c!important}
 .toast{background:#14283d!important;color:#e8f0fa!important;border-color:#3a637b!important}
 @media(max-width:900px){.shell{grid-template-columns:1fr}.side{width:278px}.main{padding:17px}}
 @media(max-width:550px){.main{padding:12px}.top{align-items:flex-start}.command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.command-card{min-height:148px;padding:13px}.panel{padding:13px}}
+/* Navigation contrast and focus states */
+.nav button.nav-home,.nav button.nav-group{width:100%;display:flex;align-items:center;gap:10px;text-align:right;padding:10px 11px;border-radius:11px;font-size:12px}
+.nav button.nav-home{background:#101d2e;border-color:#20374d;color:#c1d0df}
+.nav button.nav-home:hover,.nav button.nav-home.active{background:#173047;border-color:#47718b;color:#f2fbff}
+.nav button.nav-group{background:#101d2e;border-color:#20374d;color:#c1d0df}
+.nav button.nav-group:hover,.nav button.nav-group[aria-expanded="true"]{background:#14263a;border-color:#35516b;color:#edf6ff}
+.nav .nav-children button{width:100%;background:transparent;border:1px solid transparent;color:#8fa4ba;text-align:right;border-radius:9px;padding:8px 12px 8px 8px;font-size:11px}
+.nav .nav-children button:hover,.nav .nav-children button.active{background:#173047;border-color:#315873;color:#eaf7ff}
+.nav button:focus-visible{outline:2px solid #70d5cb;outline-offset:2px}
+
 
 </style>
 
