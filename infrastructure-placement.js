@@ -18,7 +18,7 @@ const COUNTRY_KEY={
  "یوگسلاوی":"Yugoslavia","یونان":"Greece"
 };
 const BUILDINGS={barracks:"پادگان",airfield:"فرودگاه"};
-const RADIUS_DEGREES=2.8;
+const RADIUS_DEGREES=1.25;
 const $=id=>document.getElementById(id);
 let pending=null;
 let modal=null,bar=null,confirmPanel=null,notice=null;
