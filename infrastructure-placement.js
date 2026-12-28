@@ -17,7 +17,7 @@ const COUNTRY_KEY={
  "نیوزیلند":"New Zealand","هلند":"Netherlands","هند":"India","ونزوئلا":"Venezuela",
  "یوگسلاوی":"Yugoslavia","یونان":"Greece"
 };
-const BUILDINGS={barracks:"پادگان",airfield:"فرودگاه",missile_depot:"انبار موشک"};
+const BUILDINGS={barracks:"پادگان",airfield:"فرودگاه"};
 const RADIUS_DEGREES=2.8;
 const $=id=>document.getElementById(id);
 let pending=null;
