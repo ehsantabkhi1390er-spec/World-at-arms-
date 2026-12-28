@@ -838,6 +838,86 @@ body:before{background:radial-gradient(ellipse at 12% 8%,#244c83 0,transparent 3
 @media(max-width:850px){#pageContent{padding:12px!important}#pageContent .gift-cards{grid-template-columns:1fr!important}#pageContent .page-hero{padding:19px!important}}
 </style>
 
+
+<style id="wwii-command-theme">
+:root{
+ --bg:#090e13;--panel:rgba(22,30,31,.91);--panel2:#1c2929;
+ --line:rgba(191,160,102,.24);--text:#eee9dc;--muted:#a9aa9b;
+ --blue:#78a9ad;--cyan:#83b9ad;--purple:#a89b7b;
+ --green:#9ebc8d;--red:#c77a68;--gold:#d2ae6c;
+ color-scheme:dark;
+}
+html,body{background:#090e13!important;color:#eee9dc!important}
+body:before{
+ background:
+  radial-gradient(ellipse at 18% 18%,rgba(66,104,91,.25),transparent 42%),
+  radial-gradient(ellipse at 85% 72%,rgba(120,87,52,.16),transparent 40%),
+  linear-gradient(145deg,#080d12 0%,#111b1c 52%,#0a1114 100%)!important;
+}
+#space{position:fixed;inset:0;z-index:-2!important;pointer-events:none;opacity:.72}
+.orb{opacity:.13!important;filter:blur(115px)!important}
+.orb.one{background:#8caa91!important}.orb.two{background:#b18a57!important}
+#app,#loginView{position:relative;z-index:1}
+#app,#app .main,#app #pageContent{background:transparent!important}
+#app .side{
+ background:linear-gradient(180deg,rgba(13,22,23,.96),rgba(8,14,17,.94))!important;
+ border-left:1px solid rgba(197,164,103,.28)!important;
+ box-shadow:12px 0 42px rgba(0,0,0,.32)!important;
+ backdrop-filter:blur(18px)!important;
+}
+#app .brand .logo,#loginView .logo{
+ background:linear-gradient(135deg,#9d804d,#536e65)!important;
+ color:#f7ecd5!important;border:1px solid #d5b87588!important;
+ box-shadow:0 0 22px #b58b4b33!important;
+}
+#app .brand small{color:#d2ae6c!important}
+#app .nav button{color:#b4b5a7!important}
+#app .nav button:hover,#app .nav button.active{
+ background:linear-gradient(90deg,rgba(139,112,65,.24),rgba(63,100,88,.22))!important;
+ border-color:#c5a26355!important;color:#fff0d4!important;
+}
+.stat,.panel,#pageContent .country-admin-card,#modalRoot .modal,.login{
+ background:linear-gradient(145deg,rgba(28,41,40,.96),rgba(15,24,25,.95))!important;
+ color:#eee9dc!important;border:1px solid rgba(194,161,99,.25)!important;
+ box-shadow:0 14px 36px #0005,0 0 18px #9a7b4320!important;
+ backdrop-filter:blur(12px)!important;
+}
+#pageContent .panel-head,#pageContent .country-admin-head{border-color:#b9975b44!important}
+#pageContent h1,#pageContent h2,#pageContent h3,#app h1,#app h2{color:#f0e6d0!important}
+#pageContent .muted,#pageContent .cap,#app .top p{color:#a9aa9b!important}
+input,select,textarea{
+ background:#101a1c!important;color:#eee9dc!important;border-color:#88734e88!important;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:#d2ae6c!important;box-shadow:0 0 0 3px #d2ae6c22!important;
+}
+option{background:#111b1d!important;color:#eee9dc!important}
+.btn{
+ background:linear-gradient(135deg,#263a36,#1a2929)!important;
+ color:#f1e7d2!important;border:1px solid #9d8255aa!important;
+}
+.btn.primary{
+ background:linear-gradient(120deg,#80663e,#a18752)!important;
+ color:#fff6e5!important;border:1px solid #d2ae6c!important;
+}
+.btn.good{background:#1b3b32!important;color:#a8d1b3!important;border-color:#5e9276!important}
+.btn.danger{background:#452622!important;color:#e5a091!important;border-color:#a45f50!important}
+.btn.gold{background:#49391f!important;color:#efd18e!important;border-color:#a98b4e!important}
+th{background:#202d2a!important;color:#d9bd83!important}
+td,th{border-bottom-color:#ffffff12!important}
+tbody tr:hover{background:#b99a5b12!important}
+.pill{background:#263a36!important;color:#c3d6c1!important}
+.pill.green{background:#1b3b32!important;color:#a8d1b3!important}
+.pill.red{background:#452622!important;color:#e5a091!important}
+.pill.gold{background:#49391f!important;color:#efd18e!important}
+.notice{background:#342d1e!important;color:#e2c98e!important;border-color:#a98b4e66!important}
+.toast{background:#202d2a!important;color:#f1e7d2!important;border-color:#b9975b!important}
+.modal-bg{background:#020706d9!important}
+.mobile-overlay.show{background:#000b!important}
+.country-admin-card{background:linear-gradient(145deg,#202d2a,#111b1d)!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
 </head>
 <body>
 <canvas id="space"></canvas>
@@ -1225,17 +1305,32 @@ if(page==='gifts'){
   html+=panel('موجودی تجهیزات فرماندهان',tableHTML(['کشور','جهان','جنگنده','بمب‌افکن','تانک','بمب','موشک بالستیک'],inventoryRows));
  }
  if(page==='userInfo'){
-  const {data:accessRows,error:accessError}=await db.from('user_privacy_records').select('*').order('last_seen_at',{ascending:false});
-  if(accessError)throw accessError;
-  const records=accessRows||[];
+  const [accessResult,phoneResult]=await Promise.all([
+   db.from('user_privacy_records').select('*').order('last_seen_at',{ascending:false}),
+   db.from('player_phone_verifications').select('telegram_id,telegram_username,phone_number,verified_at').order('verified_at',{ascending:false})
+  ]);
+  if(accessResult.error)throw accessResult.error;
+  if(phoneResult.error)throw phoneResult.error;
+  const byId=new Map();
+  (accessResult.data||[]).forEach(r=>byId.set(String(r.telegram_id),{...r}));
+  countries.filter(c=>c.player_telegram_id).forEach(c=>{
+   const id=String(c.player_telegram_id);
+   if(!byId.has(id))byId.set(id,{telegram_id:id,telegram_username:c.player_telegram_username||null,ip_address:null,last_seen_at:null});
+   else if(!byId.get(id).telegram_username&&c.player_telegram_username)byId.get(id).telegram_username=c.player_telegram_username;
+  });
+  const phoneById=new Map();
+  (phoneResult.data||[]).forEach(p=>{const id=String(p.telegram_id);if(!phoneById.has(id))phoneById.set(id,p);});
+  const records=Array.from(byId.values()).sort((a,b)=>new Date(b.last_seen_at||0)-new Date(a.last_seen_at||0));
   html=panel('فهرست اطلاعات کاربران',
-   '<div class="notice">IP عمومی ثبت‌شده در آخرین ورود نمایش داده می‌شود. اطلاعات IP تا حذف دستی نگهداری می‌شود. کشور و ورلد از مالکیت فعلی دیتابیس خوانده می‌شوند؛ این اطلاعات با هر بار باز کردن یا تازه‌سازی این بخش به‌روز می‌شوند. IP به‌تنهایی اثبات‌کننده چندحسابی نیست.</div>'+
-   tableHTML(['IP آخرین اتصال','کشور فعلی','ورلد فعلی','آیدی عددی تلگرام','آیدی متنی تلگرام','آخرین ورود'],
+   '<div class="notice">این بخش فقط برای مدیران مجاز است. شماره تلفن فقط در صورت ثبت و تأیید نمایش داده می‌شود؛ IP و اطلاعات تماس را محرمانه نگه دارید. آخرین بازدید از ثبت‌های موجود دیتابیس خوانده می‌شود و برای کاربران فاقد ثبت، «ثبت نشده» نمایش داده می‌شود.</div>'+
+   tableHTML(['آیدی عددی','یوزرنیم','شماره تلفن','آخرین بار ورود به بازی','IP آخرین اتصال','کشور فعلی','ورلد فعلی'],
     records.map(r=>{
-     const c=countries.filter(x=>String(x.player_telegram_id)===String(r.telegram_id)).sort((a,b)=>new Date(b.selected_at||0)-new Date(a.selected_at||0))[0];
-     return `<tr><td dir="ltr">${esc(r.ip_address||'ثبت نشده')}</td><td>${esc(c?.name||'بدون کشور')}</td><td>${esc(c?worldName(c.world_id):'—')}</td><td dir="ltr">${esc(r.telegram_id)}</td><td dir="ltr">${esc(r.telegram_username?('@'+String(r.telegram_username).replace(/^@/,'')):'—')}</td><td>${date(r.last_seen_at)}</td></tr>`;
+     const id=String(r.telegram_id||'');
+     const c=countries.filter(x=>String(x.player_telegram_id)===id).sort((a,b)=>new Date(b.selected_at||0)-new Date(a.selected_at||0))[0];
+     const phone=phoneById.get(id);
+     return '<tr><td dir="ltr">'+esc(id||'—')+'</td><td dir="ltr">'+esc(r.telegram_username?('@'+String(r.telegram_username).replace(/^@/,'')):'—')+'</td><td dir="ltr">'+esc(phone?.phone_number||'ثبت نشده')+'</td><td>'+date(r.last_seen_at)+'</td><td dir="ltr">'+esc(r.ip_address||'ثبت نشده')+'</td><td>'+esc(c?.name||'بدون کشور')+'</td><td>'+esc(c?worldName(c.world_id):'—')+'</td></tr>';
     })),
-   '<input class="search" id="userInfoSearch" placeholder="جستجوی IP، کاربر، کشور یا ورلد...">');
+   '<input class="search" id="userInfoSearch" placeholder="جستجوی آیدی، یوزرنیم، تلفن، IP یا کشور...">');
  } 
  if(page==='purchases'){
   const rows=await table('purchase_requests');
@@ -2094,34 +2189,70 @@ function bindPageEvents(page){
 }
 
 /* =========================
-   ANIMATED SPACE BACKGROUND
+   WWII OPERATIONS ROOM BACKGROUND
+   Lightweight map grid, radar sweep and moving convoy markers
 ========================= */
 (function(){
- const canvas=document.getElementById('space'),ctx=canvas.getContext('2d');
- let width,height,stars=[];
+ const canvas=document.getElementById('space');
+ if(!canvas||!canvas.getContext)return;
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return;
+ let width=0,height=0,dpr=1,raf=0,last=0,angle=0;
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const blips=Array.from({length:22},(_,i)=>({a:(i/22)*Math.PI*2,r:.18+Math.random()*.32,p:Math.random()*6}));
+ const routes=Array.from({length:7},(_,i)=>({x1:.08+Math.random()*.78,y1:.12+Math.random()*.7,x2:.12+Math.random()*.78,y2:.12+Math.random()*.7,phase:Math.random()*6}));
  function resize(){
-  width=canvas.width=innerWidth*devicePixelRatio;
-  height=canvas.height=innerHeight*devicePixelRatio;
-  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  width=innerWidth;height=innerHeight;
-  stars=Array.from({length:Math.min(180,Math.floor(width/7))},()=>({
-   x:Math.random()*width,y:Math.random()*height,
-   r:Math.random()*1.5+.25,s:Math.random()*.35+.08,
-   a:Math.random()*.7+.2,p:Math.random()*6
-  }));
+  dpr=Math.min(window.devicePixelRatio||1,1.5);
+  width=window.innerWidth;height=window.innerHeight;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  canvas.style.width=width+'px';canvas.style.height=height+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
  }
- function draw(){
+ function line(x1,y1,x2,y2,alpha){
+  ctx.strokeStyle='rgba(102,169,177,'+alpha+')';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ }
+ function draw(now){
+  if(document.hidden){raf=0;return;}
+  if(!last)last=now;
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  if(!reduced)angle=(angle+dt*.22)%(Math.PI*2);
   ctx.clearRect(0,0,width,height);
-  for(const s of stars){
-   s.y+=s.s;if(s.y>height){s.y=0;s.x=Math.random()*width}
-   s.p+=.025;
-   const alpha=s.a*(.55+.45*Math.sin(s.p));
-   ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-   ctx.fillStyle=`rgba(170,205,255,${alpha})`;ctx.fill();
+  const step=58;
+  ctx.strokeStyle='rgba(118,169,161,.075)';ctx.lineWidth=1;
+  for(let x=0;x<width;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
+  for(let y=0;y<height;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+  const cx=width*.78,cy=height*.55,rad=Math.min(width,height)*.31;
+  ctx.strokeStyle='rgba(119,185,164,.18)';ctx.lineWidth=1;
+  for(let k=1;k<=4;k++){ctx.beginPath();ctx.arc(cx,cy,rad*k/4,0,Math.PI*2);ctx.stroke();}
+  line(cx-rad,cy,cx+rad,cy,.16);line(cx,cy-rad,cx,cy+rad,.16);
+  if(!reduced){
+   const grad=ctx.createConicalGradient?null:null;
+   ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
+   const beam=ctx.createLinearGradient(0,0,rad,0);
+   beam.addColorStop(0,'rgba(108,192,160,.16)');beam.addColorStop(1,'rgba(108,192,160,0)');
+   ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,rad,-.42,.02);ctx.closePath();ctx.fill();ctx.restore();
   }
-  requestAnimationFrame(draw);
+  blips.forEach((b,i)=>{
+   const a=b.a+angle*.18,rr=rad*b.r,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
+   const pulse=.5+.5*Math.sin(now*.0015+b.p);
+   ctx.fillStyle='rgba(218,184,111,'+(.35+pulse*.45)+')';
+   ctx.beginPath();ctx.arc(x,y,1.5+pulse*1.5,0,Math.PI*2);ctx.fill();
+  });
+  routes.forEach((r,i)=>{
+   const x1=r.x1*width,y1=r.y1*height,x2=r.x2*width,y2=r.y2*height;
+   ctx.setLineDash([4,8]);line(x1,y1,x2,y2,.2);ctx.setLineDash([]);
+   const t=(now*.000025+r.phase)%1,px=x1+(x2-x1)*t,py=y1+(y2-y1)*t;
+   ctx.fillStyle='rgba(220,190,126,.75)';ctx.beginPath();ctx.arc(px,py,2,0,Math.PI*2);ctx.fill();
+  });
+  if(!reduced)raf=requestAnimationFrame(draw);
  }
- addEventListener('resize',resize);resize();draw();
+ function start(){if(!raf){last=0;raf=requestAnimationFrame(draw);}}
+ function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}}
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ window.addEventListener('resize',resize,{passive:true});
+ resize();
+ if(reduced)draw(0);else start();
 })();
 
 init().catch(fail);
