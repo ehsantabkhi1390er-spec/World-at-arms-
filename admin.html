@@ -934,6 +934,19 @@ tbody tr:hover{background:#b99a5b12!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 
+<style id="final-wwii-background-fix">
+html,body{min-height:100%!important;background:#080b12!important}
+body{position:relative!important;isolation:isolate!important;background:#080b12!important;overflow-x:hidden!important}
+body:before{
+ content:""!important;display:block!important;position:fixed!important;inset:0!important;
+ z-index:0!important;pointer-events:none!important;opacity:1!important;
+ background-image:linear-gradient(180deg,rgba(3,8,16,.22),rgba(3,8,16,.42)),url("https://raw.githubusercontent.com/ehsantabkhi1390er-spec/World-at-arms-/main/assets/admin-wwii-background.jpg")!important;
+ background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;
+}
+body:after{z-index:0!important;pointer-events:none!important}
+#space,.orb{display:none!important;visibility:hidden!important;opacity:0!important}
+#app,#loginView{position:relative!important;z-index:2!important;background:transparent!important}
+</style>
 </head>
 <body>
 <canvas id="space"></canvas>
