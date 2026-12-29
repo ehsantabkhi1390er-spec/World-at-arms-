@@ -102,7 +102,9 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: "high-performance",
   precision: "highp"
 });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Render at up to 4K output resolution where the device can sustain it.
+const max4KPixelRatio = 3840 / Math.max(1, innerWidth, innerHeight);
+renderer.setPixelRatio(Math.max(1, Math.min(4, max4KPixelRatio)));
 renderer.setClearColor(0x010611, 1);
 // Filmic HDR-style tonemapping: preserve bright cloud/ice highlights and deep ocean detail.
 if (THREE.ACESFilmicToneMapping !== undefined) renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1098,18 +1100,39 @@ async function addHistoricalProvinceBorders() {
     if (geometry.type === "MultiPolygon") return (geometry.coordinates || []).flat();
     return [];
   };
+  // Prefer a supplied local-language name; then use verified Persian names for
+  // the Middle-East datasets most often missing from English-only map labels.
+  const persianProvinceNames = {
+    "East Azerbaijan":"آذربایجان شرقی","West Azerbaijan":"آذربایجان غربی","Ardabil":"اردبیل",
+    "Isfahan":"اصفهان","Alborz":"البرز","Ilam":"ایلام","Bushehr":"بوشهر",
+    "Tehran":"تهران","Chaharmahal and Bakhtiari":"چهارمحال و بختیاری","South Khorasan":"خراسان جنوبی",
+    "Razavi Khorasan":"خراسان رضوی","North Khorasan":"خراسان شمالی","Khuzestan":"خوزستان",
+    "Zanjan":"زنجان","Semnan":"سمنان","Sistan and Baluchestan":"سیستان و بلوچستان",
+    "Fars":"فارس","Qazvin":"قزوین","Qom":"قم","Kurdistan":"کردستان","Kerman":"کرمان",
+    "Kermanshah":"کرمانشاه","Kohgiluyeh and Boyer-Ahmad":"کهگیلویه و بویراحمد",
+    "Golestan":"گلستان","Gilan":"گیلان","Lorestan":"لرستان","Mazandaran":"مازندران",
+    "Markazi":"مرکزی","Hormozgan":"هرمزگان","Hamadan":"همدان","Yazd":"یزد",
+    "Badakhshan":"بدخشان","Badghis":"بادغیس","Baghlan":"بغلان","Balkh":"بلخ",
+    "Bamyan":"بامیان","Daykundi":"دایکندی","Farah":"فراه","Faryab":"فاریاب",
+    "Ghazni":"غزنی","Ghor":"غور","Helmand":"هلمند","Herat":"هرات",
+    "Jowzjan":"جوزجان","Kabul":"کابل","Kandahar":"قندهار","Kapisa":"کاپیسا",
+    "Khost":"خوست","Kunar":"کنر","Kunduz":"قندوز","Laghman":"لغمان",
+    "Logar":"لوگر","Nangarhar":"ننگرهار","Nimruz":"نیمروز","Nuristan":"نورستان",
+    "Paktia":"پکتیا","Paktika":"پکتیکا","Panjshir":"پنجشیر","Parwan":"پروان",
+    "Samangan":"سمنگان","Sar-e Pol":"سرپل","Takhar":"تخار","Uruzgan":"ارزگان",
+    "Wardak":"وردک","Zabul":"زابل"
+  };
   const getName = properties => {
     const p = properties || {};
+    const localKeys = ["name_fa","NAME_FA","name_local","NAME_LOCAL","name:fa","name_native","NAME_NATIVE"];
+    for (const key of localKeys) if (typeof p[key] === "string" && p[key].trim()) return p[key].trim();
     const preferred = ["name","name_en","NAME","NAME_1","ADM1_NAME","shapeName","prov_name","state_name","DEN_PROV","Detalle","detail","wojewodztwo","woj","nazwa","NAZWA","Nazwa","JPT_NAZWA_"];
-    for (const key of preferred) {
-      if (typeof p[key] === "string" && p[key].trim()) return p[key].trim();
+    let english = "";
+    for (const key of preferred) if (typeof p[key] === "string" && p[key].trim()) { english=p[key].trim(); break; }
+    if (!english) for (const [key,value] of Object.entries(p)) {
+      if (typeof value === "string" && value.trim() && /(name|nazwa|woj|province|region)/i.test(key) && !/(id|code|type|source)/i.test(key)) { english=value.trim(); break; }
     }
-    for (const [key,value] of Object.entries(p)) {
-      if (typeof value === "string" && value.trim() &&
-          /(name|nazwa|woj|province|region)/i.test(key) &&
-          !/(id|code|type|source)/i.test(key)) return value.trim();
-    }
-    return "";
+    return persianProvinceNames[english] || english;
   };
   const addRing = ring => {
     if (!Array.isArray(ring) || ring.length < 2) return;
@@ -1153,8 +1176,8 @@ async function addHistoricalProvinceBorders() {
     const right=up.clone().cross(normal).normalize();
     up.copy(normal).cross(right).normalize();
     label.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,normal));
-    label.scale.set(0.17,0.038,1);
-    label.userData.baseScale={x:0.17,y:0.038};
+    label.scale.set(0.115,0.026,1);
+    label.userData.baseScale={x:0.115,y:0.026};
     label.userData.isProvinceLabel=true;
     label.renderOrder=1.6;
     label.visible=false;
