@@ -15,10 +15,28 @@ const COUNTRY_KEY={
  "عربستان":"Saudi Arabia","فرانسه":"France","فنلاند":"Finland","کانادا":"Canada",
  "کرواسی":"Croatia","لهستان":"Poland","مجارستان":"Hungary","نروژ":"Norway",
  "نیوزیلند":"New Zealand","هلند":"Netherlands","هند":"India","ونزوئلا":"Venezuela",
- "یوگسلاوی":"Yugoslavia","یونان":"Greece"
+ "یوگسلاوی":"Yugoslavia","یونان":"Greece","مصر":"Egypt","عراق":"Iraq"
 };
 const BUILDINGS={barracks:"پادگان",airfield:"فرودگاه",missile_depot:"انبار موشک"};
-const RADIUS_DEGREES=2.0; // Clearly visible selectable area around the chosen province/region center.
+const PROVINCE_ADMIN_NAMES={
+ "Argentina":["Argentina"],"South Africa":["South Africa"],"Albania":["Albania"],
+ "Germany":["Germany"],"United States":["United States of America"],"Spain":["Spain"],
+ "Australia":["Australia"],"Afghanistan":["Afghanistan"],"Italy":["Italy"],"Iran":["Iran"],
+ "Brazil":["Brazil"],"United Kingdom":["United Kingdom"],"Belgium":["Belgium"],
+ "Bulgaria":["Bulgaria"],"Turkey":["Turkey"],"China":["China"],"Denmark":["Denmark"],
+ "Romania":["Romania"],"Japan":["Japan"],"Saudi Arabia":["Saudi Arabia"],"France":["France"],
+ "Finland":["Finland"],"Canada":["Canada"],"Poland":["Poland"],"Hungary":["Hungary"],
+ "Norway":["Norway"],"Netherlands":["Netherlands"],"Venezuela":["Venezuela"],"Greece":["Greece"],
+ "Sweden":["Sweden"],"Switzerland":["Switzerland"],"India":["India"],"New Zealand":["New Zealand"],
+ "Slovakia":["Slovakia"],"Austria":["Austria"],"Ethiopia":["Ethiopia"],"Ireland":["Ireland"],
+ "Portugal":["Portugal"],"Egypt":["Egypt"],"Iraq":["Iraq"],
+ "Czechoslovakia":["Czech Republic","Slovakia"],
+ "Yugoslavia":["Croatia","Bosnia and Herzegovina","Republic of Serbia","Macedonia","Slovenia","Montenegro","Kosovo"],
+ "Soviet Union":["Russia","Ukraine","Belarus","Georgia","Armenia","Azerbaijan","Kazakhstan","Uzbekistan","Turkmenistan","Tajikistan","Kyrgyzstan","Moldova"]
+};
+const RADIUS_DEGREES=2.0; // Legacy selection radius for the previous fallback flow.
+let provinceRequestTimer=null;
+let provinceRequestSequence=0;
 const $=id=>document.getElementById(id);
 let pending=null;
 let modal=null,bar=null,confirmPanel=null,notice=null;
@@ -96,7 +114,7 @@ function makeUI(){
   host.appendChild(notice);
  }
 }
-function openModal(key){
+function openModalLegacy(key){
  const b=bridge(),state=b?.getState?.();
  if(!state?.myCountry?.id){showNotice("ابتدا باید کشور خودت را انتخاب کرده باشی.");return;}
  if(state.infraBusy)return;
@@ -114,7 +132,98 @@ function openModal(key){
  }));
  modal.classList.add("is-open");modal.setAttribute("aria-hidden","false");
 }
-function closeModal(){if(modal){modal.classList.remove("is-open");modal.setAttribute("aria-hidden","true");}}
+function countryKeyForPlacement(){
+ const state=bridge()?.getState?.();
+ const countryName=normalize(state?.myCountry?.name||state?.myCountry?.country_name);
+ const key=COUNTRY_KEY[countryName]||Object.keys(COUNTRY_KEY).find(k=>normalize(k)===countryName);
+ return key?{key,countryName:state?.myCountry?.name||"کشور"}:null;
+}
+function requestProvinceCatalog(adminNames){
+ if(provinceRequestTimer)clearTimeout(provinceRequestTimer);
+ const requestId="waa-provinces-"+(++provinceRequestSequence)+"-"+Date.now();
+ pending.provinceRequestId=requestId;
+ let attempts=0;
+ const send=()=>{
+  const f=frame();
+  if(f?.contentWindow)f.contentWindow.postMessage({
+   type:"waa-globe-provinces-request",request_id:requestId,
+   country_key:pending?.countryKey||"",admin_names:adminNames
+  },"*");
+  attempts++;
+  if(attempts<90 && pending?.provinceRequestId===requestId){
+   provinceRequestTimer=setTimeout(send,350);
+  }else if(pending?.provinceRequestId===requestId){
+   provinceRequestTimer=null;
+   $("waaProvinceSubtitle").textContent="دریافت اطلاعات استان‌ها انجام نشد. نقشه را دوباره باز کن و دوباره تلاش کن.";
+  }
+ };
+ send();
+}
+function openModal(key){
+ // The previous missile-storage flow is not modified by the province picker.
+ if(key==="missile_depot"){openModalLegacy(key);return;}
+ const b=bridge(),state=b?.getState?.();
+ if(!state?.myCountry?.id){showNotice("ابتدا باید کشور خودت را انتخاب کرده باشی.");return;}
+ if(state.infraBusy)return;
+ const info=countryKeyForPlacement();
+ if(!info){showNotice("نام کشور برای دریافت استان‌ها در نقشه ثبت نشده است.");return;}
+ const adminNames=PROVINCE_ADMIN_NAMES[info.key]||[info.key];
+ pending={key,countryName:info.countryName,countryKey:info.key,provinceRequestId:null};
+ b?.showPage?.("mapPage");
+ makeUI();
+ if(!$("waaProvinceModal"))return;
+ $("waaProvinceTitle").textContent=BUILDINGS[key]+" • انتخاب استان";
+ $("waaProvinceSubtitle").textContent="در حال دریافت فهرست استان‌های این کشور از نقشه…";
+ $("waaProvinceOptions").innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center;color:#a9c8dc">در حال بارگذاری استان‌ها…</div>';
+ modal.classList.add("is-open");modal.setAttribute("aria-hidden","false");
+ requestProvinceCatalog(adminNames);
+}
+function receiveProvinceCatalog(event){
+ const f=frame(),data=event.data||{};
+ if(!f||event.source!==f.contentWindow||data.type!=="waa-globe-provinces-response")return;
+ if(!pending||data.request_id!==pending.provinceRequestId)return;
+ if(provinceRequestTimer)clearTimeout(provinceRequestTimer);
+ provinceRequestTimer=null;
+ const rows=Array.isArray(data.provinces)?data.provinces.slice():[];
+ rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"fa"));
+ if(!rows.length){
+  $("waaProvinceSubtitle").textContent="برای این کشور در منبع فعلی تقسیمات استانیِ قابل‌اعتماد پیدا نشد؛ مختصات تقریبی جایگزین نشده است.";
+  $("waaProvinceOptions").innerHTML='<div style="grid-column:1/-1;padding:16px;color:#b8cbd9;font-size:11px;line-height:2">دادهٔ استان‌های این کشور در لایهٔ جهانی موجود نیست.</div>';
+  return;
+ }
+ pending.availableProvinces=rows;
+ $("waaProvinceSubtitle").textContent="کشور: "+pending.countryName+" • یکی از استان‌های واقعی روی نقشه را انتخاب کن.";
+ const list=$("waaProvinceOptions");
+ list.innerHTML=rows.map((r,i)=>'<button type="button" class="waa-infra-region" data-province-index="'+i+'"><span class="waa-infra-region-symbol">⌖</span><span style="min-width:0"><strong>'+escapeHtml(r.name)+'</strong><small>استان / منطقه • '+(i+1)+'</small></span></button>').join("");
+ list.querySelectorAll("[data-province-index]").forEach(btn=>btn.addEventListener("click",()=>{
+  const row=rows[Number(btn.dataset.provinceIndex)];
+  chooseMapProvince(row,Number(btn.dataset.provinceIndex));
+ }));
+}
+function chooseMapProvince(region,index){
+ if(!pending||!region)return;
+ closeModal();
+ pending={
+  ...pending,region,index,
+  provinceKey:pending.countryKey.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+String(region.key||index+1).toLowerCase().replace(/[^a-z0-9]+/g,"-"),
+  regionLat:Number(region.lat),regionLng:Number(region.lng),lat:null,lng:null
+ };
+ const b=bridge();
+ b?.showPage?.("mapPage");
+ makeUI();
+ bar.hidden=false;notice.hidden=true;
+ $("waaPlacementHeading").textContent=BUILDINGS[pending.key]+" • "+region.name;
+ $("waaPlacementHelp").textContent="نقشه روی "+region.name+" متمرکز می‌شود؛ محل ساخت را داخل دایره سبز انتخاب کن.";
+ $("waaPlacementConfirm").disabled=true;
+ sendGlobe({
+  type:"waa-globe-placement-start",province_key:pending.provinceKey,
+  province_name:region.name,province_feature_key:region.key,
+  region_lat:pending.regionLat,region_lng:pending.regionLng,
+  radius_degrees:Number(region.radius_degrees)||1.35
+ });
+ refreshMapMarkers();
+}
+function closeModal(){if(provinceRequestTimer){clearTimeout(provinceRequestTimer);provinceRequestTimer=null;}if(modal){modal.classList.remove("is-open");modal.setAttribute("aria-hidden","true");}}
 function showNotice(message,isError=false){
  makeUI();notice.textContent=message;notice.hidden=false;
  notice.style.borderColor=isError?"rgba(255,118,118,.55)":"rgba(83,172,226,.44)";
@@ -217,6 +326,7 @@ function wrapMapPage(){
 function init(){
  makeUI();interceptBuildClicks();wrapMapPage();
  window.addEventListener("message",event=>{
+  receiveProvinceCatalog(event);
   if(event.data?.type==="waa-globe-placement-ready" && event.source===frame()?.contentWindow){
    if(placementReadyTimer)clearTimeout(placementReadyTimer);
    placementReadyTimer=null;
