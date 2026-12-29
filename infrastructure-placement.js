@@ -18,7 +18,7 @@ const COUNTRY_KEY={
  "یوگسلاوی":"Yugoslavia","یونان":"Greece"
 };
 const BUILDINGS={barracks:"پادگان",airfield:"فرودگاه",missile_depot:"انبار موشک"};
-const RADIUS_DEGREES=1.25;
+const RADIUS_DEGREES=1.25; // Selectable province-area footprint around the chosen regional center.
 const $=id=>document.getElementById(id);
 let pending=null;
 let modal=null,bar=null,confirmPanel=null,notice=null;
@@ -74,7 +74,7 @@ function makeUI(){
    <h3 id="waaProvinceTitle">فرمانده! کجا می‌خواهی بسازی؟</h3>
    <p class="waa-infra-subtitle" id="waaProvinceSubtitle">استان یا منطقه موردنظر را انتخاب کن؛ سپس محل دقیق ساخت را روی کره زمین مشخص می‌کنی.</p>
    <div class="waa-infra-region-list" id="waaProvinceOptions"></div>
-   <div class="waa-infra-modal-foot"><small>محدوده سبز روی نقشه، محدوده مجاز انتخاب محل است.</small><button type="button" class="waa-infra-cancel" id="waaProvinceClose">انصراف</button></div>
+   <div class="waa-infra-modal-foot"><small>فقط نقطه‌های داخل محدوده سبز قابل انتخاب هستند.</small><button type="button" class="waa-infra-cancel" id="waaProvinceClose">انصراف</button></div>
   </section>`;
   document.body.appendChild(modal);
   modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
@@ -84,7 +84,7 @@ function makeUI(){
  const host=frame?.parentElement;
  if(host&&!$("waaPlacementBar")){
   bar=document.createElement("div");bar.id="waaPlacementBar";bar.className="waa-placement-bar";bar.hidden=true;
-  bar.innerHTML=`<div><strong id="waaPlacementHeading">انتخاب محل ساخت</strong><small id="waaPlacementHelp">داخل محدوده سبز روی کره زمین لمس کن.</small></div>
+  bar.innerHTML=`<div><strong id="waaPlacementHeading">انتخاب محل ساخت</strong><small id="waaPlacementHelp">داخل محدوده سبز استان روی کره زمین لمس کن.</small></div>
    <div class="waa-placement-actions"><button type="button" id="waaPlacementCancel">لغو</button><button type="button" class="confirm" id="waaPlacementConfirm" disabled>تأیید محل</button></div>`;
   host.appendChild(bar);
   confirmPanel=bar;
@@ -142,7 +142,7 @@ function chooseRegion(region,index){
  makeUI();
  bar.hidden=false;notice.hidden=true;
  $("waaPlacementHeading").textContent=`${BUILDINGS[pending.key]} • ${region.name}`;
- $("waaPlacementHelp").textContent="کره را بچرخان و داخل دایره سبز روی محل دقیق ساخت بزن.";
+ $("waaPlacementHelp").textContent="روی محدوده سبزِ استان بزن تا محل دقیق ساخت ثبت شود.";
  $("waaPlacementConfirm").disabled=true;
  sendGlobe({type:"waa-globe-placement-start",province_key:pending.provinceKey,province_name:region.name,region_lat:pending.regionLat,region_lng:pending.regionLng,radius_degrees:RADIUS_DEGREES});
  refreshMapMarkers();
@@ -191,7 +191,7 @@ function onMapPick(event){
  if(data.province_key!==pending.provinceKey)return;
  pending.lat=Number(data.lat);pending.lng=Number(data.lng);
  if(!Number.isFinite(pending.lat)||!Number.isFinite(pending.lng))return;
- $("waaPlacementHelp").textContent=`محل انتخاب شد: ${pending.region.name} • مختصات ${pending.lat.toFixed(3)}, ${pending.lng.toFixed(3)}`;
+ $("waaPlacementHelp").textContent=`محل ساخت در ${pending.region.name} انتخاب شد • مختصات ${pending.lat.toFixed(3)}, ${pending.lng.toFixed(3)}`;
  $("waaPlacementConfirm").disabled=false;
 }
 function interceptBuildClicks(){
