@@ -1164,14 +1164,49 @@ async function addHistoricalProvinceBorders() {
     if(geometry.type==="MultiLineString")return geometry.coordinates||[];
     return [];
   };
+  // Simplify sub-pixel geometry before creating GPU buffers; keep fine province
+  // shapes without pushing every source vertex to mobile GPUs.
+  const simplifyPath=(path,tolerance=0.028)=>{
+    if(!Array.isArray(path)||path.length<=3)return path;
+    const keep=new Uint8Array(path.length);
+    keep[0]=1;keep[path.length-1]=1;
+    const stack=[[0,path.length-1]],tol2=tolerance*tolerance;
+    while(stack.length){
+      const pair=stack.pop(),first=pair[0],last=pair[1];
+      const a=path[first],b=path[last];
+      if(!a||!b||Math.abs(b[0]-a[0])>180)continue;
+      const latFactor=Math.cos(((a[1]+b[1])*0.5)*Math.PI/180);
+      const ax=a[0]*latFactor,ay=a[1],dx=(b[0]-a[0])*latFactor,dy=b[1]-a[1];
+      const lengthSq=dx*dx+dy*dy;
+      let maxDistance=tol2,maxIndex=-1;
+      for(let i=first+1;i<last;i++){
+        const point=path[i];
+        if(!point)continue;
+        let px=point[0];
+        while(px-a[0]>180)px-=360;
+        while(px-a[0]<-180)px+=360;
+        px*=latFactor;
+        let t=lengthSq?((px-ax)*dx+(point[1]-ay)*dy)/lengthSq:0;
+        t=Math.max(0,Math.min(1,t));
+        const ex=px-(ax+t*dx),ey=point[1]-(ay+t*dy);
+        const distance=ex*ex+ey*ey;
+        if(distance>maxDistance){maxDistance=distance;maxIndex=i;}
+      }
+      if(maxIndex>0){keep[maxIndex]=1;stack.push([first,maxIndex],[maxIndex,last]);}
+    }
+    const result=[];
+    for(let i=0;i<path.length;i++)if(keep[i])result.push(path[i]);
+    return result;
+  };
   const positions=[];
   let lineFeatureCount=0,lineSegmentCount=0,labelCount=0;
   try{
     const [lineData,labelData]=await Promise.all([loadGeoJSON(linesUrl),loadGeoJSON(labelsUrl)]);
     for(const feature of lineData.features){
       const parts=pathParts(feature&&feature.geometry);
-      for(const path of parts){
-        if(!Array.isArray(path)||path.length<2)continue;
+      for(const sourcePath of parts){
+        if(!Array.isArray(sourcePath)||sourcePath.length<2)continue;
+        const path=simplifyPath(sourcePath);
         for(let i=1;i<path.length;i++){
           const a=path[i-1],b=path[i];
           if(!Array.isArray(a)||!Array.isArray(b)||
