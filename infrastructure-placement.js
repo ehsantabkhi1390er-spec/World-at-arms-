@@ -121,16 +121,15 @@ function showNotice(message,isError=false){
  clearTimeout(showNotice.timer);showNotice.timer=setTimeout(()=>{if(notice)notice.hidden=true;},4200);
 }
 function frame(){return bridge()?.getFrame?.()||$("worldGlobeFrame");}
-function frameReady(){
- const f=frame();try{return !!f?.contentWindow?.document?.getElementById("c");}catch(_){return false;}
-}
 function sendGlobe(message){
  let attempts=0;
  const send=()=>{
   const f=frame();
-  if(frameReady()){f.contentWindow.postMessage(message,"*");return;}
+  // Do not inspect iframe.document: that can fail during navigation and silently
+  // block every placement message. postMessage is safe before the map finishes loading.
+  if(f?.contentWindow){f.contentWindow.postMessage(message,"*");return;}
   if(attempts++<60)setTimeout(send,100);
-  else showNotice("نقشه در حال بارگذاری است؛ دوباره تلاش کن.",true);
+  else showNotice("قاب نقشه پیدا نشد؛ صفحه نقشه را دوباره باز کن.",true);
  };
  send();
 }
