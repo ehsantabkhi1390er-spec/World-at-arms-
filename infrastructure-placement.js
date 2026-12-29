@@ -18,7 +18,7 @@ const COUNTRY_KEY={
  "یوگسلاوی":"Yugoslavia","یونان":"Greece"
 };
 const BUILDINGS={barracks:"پادگان",airfield:"فرودگاه",missile_depot:"انبار موشک"};
-const RADIUS_DEGREES=1.25; // Selectable province-area footprint around the chosen regional center.
+const RADIUS_DEGREES=2.0; // Clearly visible selectable area around the chosen province/region center.
 const $=id=>document.getElementById(id);
 let pending=null;
 let modal=null,bar=null,confirmPanel=null,notice=null;
