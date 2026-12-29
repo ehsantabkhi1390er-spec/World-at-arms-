@@ -1300,7 +1300,10 @@ window.addEventListener("message", event => {
   const data=event.data||{};
   if(data.type==="waa-globe-owner") applyOwnerCountry(data.countryName);
   if(data.type==="waa-globe-infrastructure") renderInfrastructureMarkers(data.markers||[]);
-  if(data.type==="waa-globe-placement-start") startPlacementMode(data);
+  if(data.type==="waa-globe-placement-start"){
+    startPlacementMode(data);
+    if(placementMode) parent.postMessage({type:"waa-globe-placement-ready",province_key:placementMode.province_key},"*");
+  }
   if(data.type==="waa-globe-placement-cancel" || data.type==="waa-globe-placement-complete") stopPlacementMode();
 });
 
