@@ -24332,7 +24332,7 @@ if(!item||state.infraBusy)return;
 if(hasBuilding(key)&&!["airfield","barracks","missile_depot"].includes(key)){alert("این ساختمان قبلاً ساخته شده است؛ از گزینه ارتقا استفاده کن.");return;}
 const country=state.infraData?.country||getCountryData();
 if(Number(item.uraniumCost)>0&&Number(country.uranium||0)<Number(item.uraniumCost)){alert("برای ساخت این نیروگاه به "+fa(item.uraniumCost)+" اورانیوم نیاز داری.");return;}
-const requirement=Number(item.uraniumCost)>0?"\\nاورانیوم موردنیاز: "+fa(item.uraniumCost):"";
+const requirement=Number(item.uraniumCost)>0?"\nاورانیوم موردنیاز: "+fa(item.uraniumCost):"";
 if(!confirm(`ساخت «${item.name}» با هزینه ${money(item.price)} ثبت شود؟${requirement}`))return;
 state.infraBusy=true;
 document.querySelectorAll("[data-build],[data-upgrade]").forEach(b=>b.disabled=true);
