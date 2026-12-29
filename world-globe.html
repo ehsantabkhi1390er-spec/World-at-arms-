@@ -188,15 +188,16 @@ const sphereMat = new THREE.MeshPhongMaterial({
       vec3 mapColorBeforeOceanTint = diffuseColor.rgb;
       float oceanBlueAmount = mapColorBeforeOceanTint.b - max(mapColorBeforeOceanTint.r, mapColorBeforeOceanTint.g) * 0.92;
       float oceanOnlyMask = smoothstep(0.025, 0.14, oceanBlueAmount);
-      // Deep, saturated satellite-ocean blue while retaining the source texture's
-      // local brightness variation, coast detail and wave/cloud contrast.
+      // Reference ocean base sampled from the supplied globe image: sRGB #05599F.
+      // Converted to linear RGB because this shader runs in Three.js linear color space.
+      // Retain subtle luminance variation from the satellite texture for realistic water.
       float oceanLuma = dot(mapColorBeforeOceanTint, vec3(0.2126, 0.7152, 0.0722));
       vec3 oceanBlueTarget = vec3(
-        0.012 + oceanLuma * 0.055,
-        0.105 + oceanLuma * 0.24,
-        0.30 + oceanLuma * 0.52
+        0.0015 + oceanLuma * 0.018,
+        0.0999 + oceanLuma * 0.075,
+        0.3467 + oceanLuma * 0.13
       );
-      diffuseColor.rgb = mix(mapColorBeforeOceanTint, oceanBlueTarget, oceanOnlyMask * 0.68);`
+      diffuseColor.rgb = mix(mapColorBeforeOceanTint, oceanBlueTarget, oceanOnlyMask * 0.90);
    );
  };
  sphereMat.customProgramCacheKey = () => "worldinwar-ocean-color-only-v1";
