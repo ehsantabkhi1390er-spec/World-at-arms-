@@ -1201,7 +1201,11 @@ async function addHistoricalProvinceBorders() {
   const positions=[];
   let lineFeatureCount=0,lineSegmentCount=0,labelCount=0;
   try{
-    const [lineData,labelData]=await Promise.all([loadGeoJSON(linesUrl),loadGeoJSON(labelsUrl)]);
+    const [lineResult,labelResult]=await Promise.allSettled([loadGeoJSON(linesUrl),loadGeoJSON(labelsUrl)]);
+    const lineData=lineResult.status==="fulfilled"?lineResult.value:null;
+    const labelData=labelResult.status==="fulfilled"?labelResult.value:null;
+    if(!lineData&&!labelData)throw new Error("Both global ADM1 datasets failed to load.");
+    if(lineData){
     for(const feature of lineData.features){
       const parts=pathParts(feature&&feature.geometry);
       for(const sourcePath of parts){
@@ -1220,8 +1224,10 @@ async function addHistoricalProvinceBorders() {
       }
       lineFeatureCount++;
     }
+    }
 
     const groups=new Map();
+    if(labelData){
     for(const feature of labelData.features){
       const p=feature&&feature.properties||{};
       const geom=feature&&feature.geometry;
@@ -1235,6 +1241,7 @@ async function addHistoricalProvinceBorders() {
       if(!groups.has(key))groups.set(key,{key:code,name,admin,points:[],properties:p});
       const coords=geom.coordinates;
       if(Number.isFinite(coords[0])&&Number.isFinite(coords[1]))groups.get(key).points.push([coords[0],coords[1]]);
+    }
     }
 
     const rows=[...groups.values()];
