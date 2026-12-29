@@ -1038,20 +1038,17 @@ addCountryBorders();
  * borders remain the separate, stronger CShapes layer above.
  */
 async function addHistoricalProvinceBorders() {
-  // Historical layers only. Never substitute present-day ADM1 data for 1939.
+  // Global first-level administrative boundaries (ADM1), generalized for globe rendering.
+  // This provides worldwide province/state outlines; it is not a claim that every border
+  // exactly matches the 1 Sep 1939 historical map.
   const historicalSources = [
     {
-      country: "Argentina",
-      year: 1943,
-      url: "https://ide.ign.gob.ar/geoservicios/rest/services/ANIDA/argymundo_formterrit/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson"
-    },
-    {
-      country: "Italy",
-      year: 1936,
-      url: "https://demopast.it/data/geojson/province_1936.geojson"
+      country: "Global ADM1",
+      year: "global",
+      url: "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_1_states_provinces.geojson"
     }
   ];
-  const cacheKey = "waa-historical-provinces-v3";
+  const cacheKey = "waa-global-adm1-v4";
   const cacheRead = () => {
     try {
       const value = JSON.parse(localStorage.getItem(cacheKey) || "null");
@@ -1074,7 +1071,7 @@ async function addHistoricalProvinceBorders() {
   };
   const getName = properties => {
     const p = properties || {};
-    const preferred = ["name","NAME","NAME_1","ADM1_NAME","shapeName","DEN_PROV","Detalle","detail","wojewodztwo","woj","nazwa","NAZWA","Nazwa","JPT_NAZWA_"];
+    const preferred = ["name","name_en","NAME","NAME_1","ADM1_NAME","shapeName","prov_name","state_name","DEN_PROV","Detalle","detail","wojewodztwo","woj","nazwa","NAZWA","Nazwa","JPT_NAZWA_"];
     for (const key of preferred) {
       if (typeof p[key] === "string" && p[key].trim()) return p[key].trim();
     }
@@ -1176,9 +1173,9 @@ async function addHistoricalProvinceBorders() {
       }
       loadedCountries++;
       loadedFeatures+=geo.features.length;
-      console.info("Historical province boundaries loaded:",source.country,source.year,geo.features.length);
+      console.info("Province/state boundaries loaded:",source.country,source.year,geo.features.length);
     } catch(error) {
-      console.warn("Historical province boundaries unavailable:",source.country,error);
+      console.warn("Province/state boundaries unavailable:",source.country,error);
     }
   }
 
