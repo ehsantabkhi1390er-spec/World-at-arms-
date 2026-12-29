@@ -198,6 +198,7 @@ const sphereMat = new THREE.MeshPhongMaterial({
         0.3467 + oceanLuma * 0.13
       );
       diffuseColor.rgb = mix(mapColorBeforeOceanTint, oceanBlueTarget, oceanOnlyMask * 0.90);
+     `
    );
  };
  sphereMat.customProgramCacheKey = () => "worldinwar-ocean-color-only-v1";
