@@ -97,9 +97,18 @@ import * as THREE from "three";
 const canvas = document.getElementById("c");
 const tipEl = document.getElementById("tip");
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: true, alpha: false,
+  powerPreference: "high-performance",
+  precision: "highp"
+});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setClearColor(0x010611, 1);
+// Filmic HDR-style tonemapping: preserve bright cloud/ice highlights and deep ocean detail.
+if (THREE.ACESFilmicToneMapping !== undefined) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.16;
+if (THREE.SRGBColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
+else if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
@@ -505,17 +514,17 @@ function destinationPoint(lat,lng,bearing,angularDistance) {
 function showPlacementArea(data) {
   clearPlacementArea();
   const group=new THREE.Group();
+  const lat0=Number(data.region_lat),lng0=Number(data.region_lng);
   const radius=(Number(data.radius_degrees)||1.25)*Math.PI/180;
-  const center=latLng(Number(data.region_lat),Number(data.region_lng),1.017);
+  const center=latLng(lat0,lng0,1.019);
   const points=[];
-  const segments=72;
+  const segments=120;
   for(let i=0;i<segments;i++){
     const bearing=i/segments*Math.PI*2;
-    const ll=destinationPoint(Number(data.region_lat),Number(data.region_lng),bearing,radius);
-    points.push(latLng(ll.lat,ll.lng,1.017));
+    const ll=destinationPoint(lat0,lng0,bearing,radius);
+    points.push(latLng(ll.lat,ll.lng,1.019));
   }
-  const centerVertex=center.clone();
-  const positions=[centerVertex.x,centerVertex.y,centerVertex.z];
+  const positions=[center.x,center.y,center.z];
   for(const p of points) positions.push(p.x,p.y,p.z);
   const indices=[];
   for(let i=0;i<segments;i++) indices.push(0,1+i,1+((i+1)%segments));
@@ -524,24 +533,37 @@ function showPlacementArea(data) {
   fillGeometry.setIndex(indices);
   fillGeometry.computeVertexNormals();
   const fill=new THREE.Mesh(fillGeometry,new THREE.MeshBasicMaterial({
-    color:0x22c55e,transparent:true,opacity:0.20,side:THREE.DoubleSide,
-    depthTest:true,depthWrite:false
+    color:0x16e879,transparent:true,opacity:0.31,side:THREE.DoubleSide,
+    depthTest:false,depthWrite:false
   }));
-  fill.renderOrder=5;
+  fill.renderOrder=20;
   group.add(fill);
   const lineGeometry=new THREE.BufferGeometry();
   const linePositions=[];
   for(const p of points) linePositions.push(p.x,p.y,p.z);
-  lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(linePositions,3));
   const line=new THREE.LineLoop(lineGeometry,new THREE.LineBasicMaterial({
-    color:0x35e27b,transparent:true,opacity:0.98,depthTest:true,depthWrite:false
+    color:0x39ff91,transparent:true,opacity:1,depthTest:false,depthWrite:false
   }));
-  line.renderOrder=6;
+  lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(linePositions,3));
+  line.renderOrder=21;
   group.add(line);
+  // A second fine inner guide makes the selectable footprint unmistakable without obscuring terrain.
+  const innerPoints=[];
+  for(let i=0;i<segments;i++){
+    const ll=destinationPoint(lat0,lng0,i/segments*Math.PI*2,radius*0.94);
+    const p=latLng(ll.lat,ll.lng,1.020);
+    innerPoints.push(p.x,p.y,p.z);
+  }
+  const innerGeometry=new THREE.BufferGeometry();
+  innerGeometry.setAttribute("position",new THREE.Float32BufferAttribute(innerPoints,3));
+  const inner=new THREE.LineLoop(innerGeometry,new THREE.LineBasicMaterial({
+    color:0xa6ffc9,transparent:true,opacity:0.55,depthTest:false,depthWrite:false
+  }));
+  inner.renderOrder=22;
+  group.add(inner);
   earth.add(group);
   placementOverlay=group;
 }
-
 function focusGlobeOn(lat,lng) {
   const local=latLng(Number(lat),Number(lng),1).normalize();
   targetEarthQuaternion=new THREE.Quaternion().setFromUnitVectors(local,new THREE.Vector3(0,0,1));
@@ -574,12 +596,19 @@ function renderInfrastructureMarkers(rows) {
 }
 
 function startPlacementMode(data) {
-  placementMode={...data,radius_degrees:Number(data.radius_degrees)||1.25};
-  targetEarthQuaternion=null;
-  focusGlobeOn(data.region_lat,data.region_lng);
+  const lat=Number(data.region_lat),lng=Number(data.region_lng);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)){
+    tipEl.className="show";
+    tipEl.textContent="مختصات این استان برای انتخاب محل ساخت معتبر نیست.";
+    return;
+  }
+  placementMode={...data,region_lat:lat,region_lng:lng,radius_degrees:Number(data.radius_degrees)||1.25};
+  angularVelocityX=0; angularVelocityY=0;
+  targetCamDist=1.72;
+  focusGlobeOn(lat,lng);
   showPlacementArea(placementMode);
   tipEl.className="show";
-  tipEl.textContent="محدوده سبز را انتخاب کن؛ محل ساخت باید داخل این دایره باشد.";
+  tipEl.textContent="فقط داخل محدوده سبز محل ساخت را انتخاب کن.";
 }
 
 function stopPlacementMode() {
@@ -1297,7 +1326,7 @@ canvas.addEventListener("pointerup", (e) => {
   activePointers.delete(e.pointerId);
   pinchDistance = 0;
   dragging = false;
-  if (activePointers.size > 0 || moved > 8) return;
+  if (activePointers.size > 0 || moved > (placementMode ? 18 : 8)) return;
   ndc(e);
   ray.setFromCamera(pointer, camera);
   if(placementMode){
