@@ -132,6 +132,8 @@ const earth = new THREE.Group();
 scene.add(earth);
 const zoomSprites = [];
 const countryLabels = [];
+const provinceLabels = [];
+const provinceBorderLayers = [];
 const infrastructureMarkers = [];
 let placementMode = null;
 let placementOverlay = null;
@@ -1129,6 +1131,8 @@ async function addHistoricalProvinceBorders() {
     label.userData.baseScale={x:0.17,y:0.038};
     label.userData.isProvinceLabel=true;
     label.renderOrder=1.6;
+    label.visible=false;
+    provinceLabels.push(label);
     earth.add(label);
     labelCount++;
   };
@@ -1182,10 +1186,12 @@ async function addHistoricalProvinceBorders() {
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
     const lines=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({
-      color:0xb8c5d8,transparent:true,opacity:0.48,depthTest:true,depthWrite:false
+      color:0xaebed0,transparent:true,opacity:0.56,depthTest:true,depthWrite:false
     }));
     lines.userData.isHistoricalProvinceBorder=true;
     lines.renderOrder=1.5;
+    lines.visible=false;
+    provinceBorderLayers.push(lines);
     earth.add(lines);
   }
   console.info("Historical ADM1 layers:",loadedCountries,"countries;",loadedFeatures,"features;",labelCount,"labels. No modern-boundary fallback is used.");
@@ -1407,6 +1413,14 @@ function loop(t) {
     marker.visible = show;
     if (show) occupiedMarkerPoints.push({x:p.x,y:p.y,r:8});
   }
+  // Province borders fade in only after zooming in, keeping the global view clean.
+  const provinceZoom = THREE.MathUtils.clamp((3.25 - camDist) / 1.05, 0, 1);
+  for (const layer of provinceBorderLayers) {
+    layer.visible = provinceZoom > 0.015;
+    if (layer.material) layer.material.opacity = 0.10 + provinceZoom * 0.48;
+  }
+  const showProvinceLabels = camDist < 2.45;
+  for (const label of provinceLabels) label.visible = showProvinceLabels;
   // City names appear only on close zoom; country names remain for the overview.
   const showCities = camDist < 2.05;
   for (const label of countryLabels) label.visible = !showCities;
