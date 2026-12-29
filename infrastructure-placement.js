@@ -121,16 +121,18 @@ function showNotice(message,isError=false){
  clearTimeout(showNotice.timer);showNotice.timer=setTimeout(()=>{if(notice)notice.hidden=true;},4200);
 }
 function frame(){return bridge()?.getFrame?.()||$("worldGlobeFrame");}
+let placementReadyTimer=null;
 function sendGlobe(message){
  let attempts=0;
+ const needsAck=message?.type==="waa-globe-placement-start";
  const send=()=>{
   const f=frame();
-  // Do not inspect iframe.document: that can fail during navigation and silently
-  // block every placement message. postMessage is safe before the map finishes loading.
-  if(f?.contentWindow){f.contentWindow.postMessage(message,"*");return;}
-  if(attempts++<60)setTimeout(send,100);
-  else showNotice("قاب نقشه پیدا نشد؛ صفحه نقشه را دوباره باز کن.",true);
+  if(f?.contentWindow) f.contentWindow.postMessage(message,"*");
+  if(needsAck && attempts++<24) placementReadyTimer=setTimeout(send,180);
+  else if(!f?.contentWindow && attempts++<60) placementReadyTimer=setTimeout(send,100);
+  else if(!f?.contentWindow) showNotice("قاب نقشه پیدا نشد؛ صفحه نقشه را دوباره باز کن.",true);
  };
+ if(placementReadyTimer)clearTimeout(placementReadyTimer);
  send();
 }
 function chooseRegion(region,index){
@@ -214,7 +216,13 @@ function wrapMapPage(){
 }
 function init(){
  makeUI();interceptBuildClicks();wrapMapPage();
- window.addEventListener("message",onMapPick);
+ window.addEventListener("message",event=>{
+  if(event.data?.type==="waa-globe-placement-ready" && event.source===frame()?.contentWindow){
+   if(placementReadyTimer)clearTimeout(placementReadyTimer);
+   placementReadyTimer=null;
+  }
+  onMapPick(event);
+ });
  const observer=new MutationObserver(()=>{if(!window.__waaInfraShowPageWrapped)wrapMapPage();});
  observer.observe(document.documentElement,{childList:true,subtree:true});
 }
