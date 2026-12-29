@@ -1331,6 +1331,7 @@ function applyOwnerCountry(value) {
 window.addEventListener("message", event => {
   if (event.source !== parent) return;
   const data=event.data||{};
+  if(data.type==="waa-globe-provinces-request") respondProvinceCatalog(data);
   if(data.type==="waa-globe-owner") applyOwnerCountry(data.countryName);
   if(data.type==="waa-globe-infrastructure") renderInfrastructureMarkers(data.markers||[]);
   if(data.type==="waa-globe-placement-start"){
