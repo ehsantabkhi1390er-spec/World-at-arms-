@@ -535,33 +535,38 @@ function showPlacementArea(data) {
   fillGeometry.setIndex(indices);
   fillGeometry.computeVertexNormals();
   const fill=new THREE.Mesh(fillGeometry,new THREE.MeshBasicMaterial({
-    color:0x16e879,transparent:true,opacity:0.31,side:THREE.DoubleSide,
+    color:0x00e85e,transparent:true,opacity:0.48,side:THREE.DoubleSide,
     depthTest:false,depthWrite:false
   }));
   fill.renderOrder=20;
   group.add(fill);
-  const lineGeometry=new THREE.BufferGeometry();
-  const linePositions=[];
-  for(const p of points) linePositions.push(p.x,p.y,p.z);
-  const line=new THREE.LineLoop(lineGeometry,new THREE.LineBasicMaterial({
-    color:0x39ff91,transparent:true,opacity:1,depthTest:false,depthWrite:false
-  }));
-  lineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(linePositions,3));
-  line.renderOrder=21;
-  group.add(line);
-  // A second fine inner guide makes the selectable footprint unmistakable without obscuring terrain.
+  // A thick tubular neon-green outline remains visible on mobile/WebGL,
+  // where LineBasicMaterial linewidth is ignored by most browsers.
+  const outlineCurve=new THREE.CatmullRomCurve3(points.concat([points[0]]));
+  const glow=new THREE.Mesh(
+    new THREE.TubeGeometry(outlineCurve,160,0.008,7,true),
+    new THREE.MeshBasicMaterial({color:0x00ff70,transparent:true,opacity:0.34,depthTest:false,depthWrite:false})
+  );
+  glow.renderOrder=21;
+  group.add(glow);
+  const outline=new THREE.Mesh(
+    new THREE.TubeGeometry(outlineCurve,160,0.0038,7,true),
+    new THREE.MeshBasicMaterial({color:0x8dffb4,depthTest:false,depthWrite:false})
+  );
+  outline.renderOrder=22;
+  group.add(outline);
+  // Inner guide uses a tube as well so its visibility is consistent on phones.
   const innerPoints=[];
   for(let i=0;i<segments;i++){
-    const ll=destinationPoint(lat0,lng0,i/segments*Math.PI*2,radius*0.94);
-    const p=latLng(ll.lat,ll.lng,1.020);
-    innerPoints.push(p.x,p.y,p.z);
+    const ll=destinationPoint(lat0,lng0,i/segments*Math.PI*2,radius*0.91);
+    innerPoints.push(latLng(ll.lat,ll.lng,1.024));
   }
-  const innerGeometry=new THREE.BufferGeometry();
-  innerGeometry.setAttribute("position",new THREE.Float32BufferAttribute(innerPoints,3));
-  const inner=new THREE.LineLoop(innerGeometry,new THREE.LineBasicMaterial({
-    color:0xa6ffc9,transparent:true,opacity:0.55,depthTest:false,depthWrite:false
-  }));
-  inner.renderOrder=22;
+  const innerCurve=new THREE.CatmullRomCurve3(innerPoints.concat([innerPoints[0]]));
+  const inner=new THREE.Mesh(
+    new THREE.TubeGeometry(innerCurve,160,0.0018,5,true),
+    new THREE.MeshBasicMaterial({color:0xc2ffd6,transparent:true,opacity:0.72,depthTest:false,depthWrite:false})
+  );
+  inner.renderOrder=23;
   group.add(inner);
   earth.add(group);
   placementOverlay=group;
@@ -1249,7 +1254,7 @@ addHistoricalProvinceBorders();
 
 
 /* interaction: single-finger drag rotates; two-finger pinch only zooms */
-let dragging = false, moved = 0, lastPointerX = 0, lastPointerY = 0;
+let dragging = false, moved = 0, lastPointerX = 0, lastPointerY = 0, pointerDownX = 0, pointerDownY = 0;
 const activePointers = new Map();
 let pinchDistance = 0;
 let angularVelocityX = 0, angularVelocityY = 0, lastDragTime = 0;
@@ -1306,6 +1311,7 @@ function ndc(e) {
 }
 
 canvas.addEventListener("pointerdown", (e) => {
+  pointerDownX=e.clientX; pointerDownY=e.clientY;
   activePointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
   if (activePointers.size === 1) {
     // Keep the automatic province-centering animation alive during placement taps.
@@ -1350,7 +1356,9 @@ canvas.addEventListener("pointerup", (e) => {
   activePointers.delete(e.pointerId);
   pinchDistance = 0;
   dragging = false;
-  if (activePointers.size > 0 || moved > (placementMode ? 18 : 8)) return;
+  // Use straight-line finger displacement, not accumulated touch jitter.
+  const tapDisplacement=Math.hypot(e.clientX-pointerDownX,e.clientY-pointerDownY);
+  if (activePointers.size > 0 || tapDisplacement > (placementMode ? 28 : 8)) return;
   ndc(e);
   ray.setFromCamera(pointer, camera);
   if(placementMode){
