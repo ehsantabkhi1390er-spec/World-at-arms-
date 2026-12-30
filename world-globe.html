@@ -169,6 +169,8 @@ const zoomSprites = [];
 const countryLabels = [];
 const provinceLabels = [];
 const provinceBorderLayers = [];
+let selectedProvinceOutline = null;
+const provinceBoundaryFeatures = [];
 let provinceSelectionCatalog = [];
 let provinceCatalogReady = false;
 const pendingProvinceCatalogRequests = [];
@@ -1230,7 +1232,9 @@ async function addHistoricalProvinceBorders() {
     if(!lineData&&!labelData)throw new Error("Both global ADM1 datasets failed to load.");
     if(lineData){
     for(const feature of lineData.features){
+      const lineProperties=feature&&feature.properties||{};
       const parts=pathParts(feature&&feature.geometry);
+      const boundaryRecord={left:String(lineProperties.name_l||lineProperties.name||"").trim(),right:String(lineProperties.name_r||"").trim(),adminCode:String(lineProperties.adm0_a3||lineProperties.ADM0_A3||"").trim(),segments:[]};
       for(const sourcePath of parts){
         if(!Array.isArray(sourcePath)||sourcePath.length<2)continue;
         const path=simplifyPath(sourcePath);
@@ -1242,9 +1246,11 @@ async function addHistoricalProvinceBorders() {
              Math.abs(b[0]-a[0])>180)continue;
           const p1=latLng(a[1],a[0],1.021),p2=latLng(b[1],b[0],1.021);
           positions.push(p1.x,p1.y,p1.z,p2.x,p2.y,p2.z);
+          boundaryRecord.segments.push([p1.x,p1.y,p1.z,p2.x,p2.y,p2.z]);
           lineSegmentCount++;
         }
       }
+      if(boundaryRecord.segments.length)provinceBoundaryFeatures.push(boundaryRecord);
       lineFeatureCount++;
     }
     }
@@ -1289,6 +1295,7 @@ async function addHistoricalProvinceBorders() {
       const radius=THREE.MathUtils.clamp(0.95+spread,0.95,2.8);
       provinceSelectionCatalog.push({
         key:row.key,name:row.name,admin:row.admin,
+        adminCode:String(row.properties?.adm0_a3||row.properties?.ADM0_A3||""),
         lat:Number(lat.toFixed(5)),lng:Number(lng.toFixed(5)),
         radius_degrees:Number(radius.toFixed(2))
       });
@@ -1557,25 +1564,33 @@ canvas.addEventListener("pointerup", (e) => {
       };
       const country=countryNames[selected.admin]||persianizeGeoName(selected.admin);
       const province=provinceNames[selected.name]||persianizeGeoName(selected.name);
-      if(window.selectedProvinceMarker) earth.remove(window.selectedProvinceMarker);
-      const marker=new THREE.Group();
-      const halo=new THREE.Mesh(
-        new THREE.RingGeometry(0.018,0.027,48),
-        new THREE.MeshBasicMaterial({color:0x42ff91,transparent:true,opacity:0.95,side:THREE.DoubleSide,depthTest:true,depthWrite:false})
-      );
-      halo.position.copy(latLng(selected.lat,selected.lng,1.032));
-      halo.lookAt(halo.position.clone().multiplyScalar(2));
-      marker.add(halo);
-      const dot=new THREE.Mesh(
-        new THREE.SphereGeometry(0.008,16,12),
-        new THREE.MeshBasicMaterial({color:0xbaffd0,depthTest:true})
-      );
-      dot.position.copy(latLng(selected.lat,selected.lng,1.035));
-      marker.add(dot);
-      earth.add(marker);
-      window.selectedProvinceMarker=marker;
-      tipEl.className="show infrastructure-tip";
-      tipEl.textContent="استان: "+province+"\nکشور: "+country;
+      // Highlight the actual selected province boundary; no marker/dot is placed.
+      if(selectedProvinceOutline){
+        earth.remove(selectedProvinceOutline);
+        selectedProvinceOutline.geometry?.dispose?.();
+        selectedProvinceOutline.material?.dispose?.();
+        selectedProvinceOutline=null;
+      }
+      const selectedName=String(selected.name||"").trim().toLowerCase();
+      const selectedAdminCode=String(selected.adminCode||"").trim().toUpperCase();
+      const outlinePositions=[];
+      for(const boundary of provinceBoundaryFeatures){
+        const sameCountry=!selectedAdminCode||!boundary.adminCode||boundary.adminCode.toUpperCase()===selectedAdminCode;
+        if(!sameCountry)continue;
+        const matches=[boundary.left,boundary.right].some(name=>String(name||"").trim().toLowerCase()===selectedName);
+        if(matches)for(const segment of boundary.segments)outlinePositions.push(...segment);
+      }
+      if(outlinePositions.length){
+        const outlineGeometry=new THREE.BufferGeometry();
+        outlineGeometry.setAttribute("position",new THREE.Float32BufferAttribute(outlinePositions,3));
+        selectedProvinceOutline=new THREE.LineSegments(outlineGeometry,new THREE.LineBasicMaterial({
+          color:0xff263f,transparent:true,opacity:1,depthTest:true,depthWrite:false
+        }));
+        selectedProvinceOutline.renderOrder=12;
+        earth.add(selectedProvinceOutline);
+      }
+      tipEl.className="";
+      tipEl.textContent="";
       parent.postMessage({
         type:"waa-globe-province-selected",
         province_key:selected.key,
