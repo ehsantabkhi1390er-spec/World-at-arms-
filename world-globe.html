@@ -1458,7 +1458,10 @@ canvas.addEventListener("pointerup", (e) => {
   // Select a province from the globe surface. Labels stay hidden; the
   // selected province is identified in Persian in the information panel.
   const landHits = ray.intersectObject(sphere,false);
-  if (landHits.length && provinceCatalogReady && provinceSelectionCatalog.length) {
+  const markerHitsBeforeProvince = ray.intersectObjects(pickables,true);
+  const markerIsInFront = markerHitsBeforeProvince.length &&
+    (!landHits.length || markerHitsBeforeProvince[0].distance < landHits[0].distance);
+  if (landHits.length && !markerIsInFront && provinceCatalogReady && provinceSelectionCatalog.length) {
     const local=earth.worldToLocal(landHits[0].point.clone()).normalize();
     const lat=Math.asin(THREE.MathUtils.clamp(local.y,-1,1))*180/Math.PI;
     const lng=Math.atan2(-local.z,local.x)*180/Math.PI;
