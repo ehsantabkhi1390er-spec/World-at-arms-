@@ -1293,7 +1293,8 @@ async function addHistoricalProvinceBorders() {
              !Number.isFinite(b[0])||!Number.isFinite(b[1])||
              Math.abs(b[0]-a[0])>180)continue;
           const p1=latLng(a[1],a[0],1.021),p2=latLng(b[1],b[0],1.021);
-          positions.push(p1.x,p1.y,p1.z,p2.x,p2.y,p2.z);
+          // Keep each shared boundary attached to its two ADM1 areas.
+          // Region grouping below dissolves borders that fall inside a merged region.
           boundaryRecord.segments.push([p1.x,p1.y,p1.z,p2.x,p2.y,p2.z]);
           lineSegmentCount++;
         }
@@ -1384,6 +1385,97 @@ async function addHistoricalProvinceBorders() {
       }
     }
 
+    // Build compact map regions for countries with dense ADM1 subdivisions.
+    // Adjacent provinces are merged first, using their shared-boundary graph and
+    // geographic centres; large countries retain more detail than small countries.
+    const regionParent=new Map();
+    const regionRowsByCountry=new Map();
+    const regionNameLookup=new Map();
+    const regionFind=value=>{
+      let root=value;
+      while(regionParent.get(root)!==root)root=regionParent.get(root);
+      while(regionParent.get(value)!==value){const next=regionParent.get(value);regionParent.set(value,root);value=next;}
+      return root;
+    };
+    const regionUnion=(a,b)=>{
+      const ra=regionFind(a),rb=regionFind(b);
+      if(ra===rb)return false;
+      regionParent.set(rb,ra);
+      return true;
+    };
+    for(const row of provinceSelectionCatalog){
+      const countryKey=normalizeAdminName(row.admin);
+      if(!regionRowsByCountry.has(countryKey))regionRowsByCountry.set(countryKey,[]);
+      regionRowsByCountry.get(countryKey).push(row);
+      const id=countryKey+"|"+String(row.key||row.sourceName);
+      regionParent.set(id,id);
+      for(const label of [row.sourceName,row.name]){
+        const nameKey=countryKey+"|"+normalizeAdminName(label);
+        if(label)regionNameLookup.set(nameKey,id);
+      }
+    }
+    for(const [countryKey,rows] of regionRowsByCountry){
+      const count=rows.length;
+      // Small states are simplified aggressively; major powers keep finer regions.
+      const target=count<=4?Math.min(2,count):count<=8?3:count<=15?4:count<=30?6:count<=60?9:14;
+      if(count<=target)continue;
+      const edges=[];
+      for(const boundary of provinceBoundaryFeatures){
+        if(boundary.adminCode && rows[0]?.adminCode && boundary.adminCode!==rows[0].adminCode)continue;
+        const a=regionNameLookup.get(countryKey+"|"+normalizeAdminName(boundary.left));
+        const b=regionNameLookup.get(countryKey+"|"+normalizeAdminName(boundary.right));
+        if(!a||!b||a===b)continue;
+        const ra=rows.find(row=>countryKey+"|"+String(row.key||row.sourceName)===a);
+        const rb=rows.find(row=>countryKey+"|"+String(row.key||row.sourceName)===b);
+        if(!ra||!rb)continue;
+        const dLat=(Number(ra.lat)-Number(rb.lat))*Math.PI/180;
+        const dLng=((Number(ra.lng)-Number(rb.lng)+540)%360-180)*Math.PI/180*Math.cos((Number(ra.lat)+Number(rb.lat))*Math.PI/360);
+        edges.push({a,b,d:dLat*dLat+dLng*dLng});
+      }
+      edges.sort((a,b)=>a.d-b.d);
+      let clusters=count;
+      for(const edge of edges){
+        if(clusters<=target)break;
+        if(regionUnion(edge.a,edge.b))clusters--;
+      }
+    }
+    const regionMembers=new Map();
+    for(const row of provinceSelectionCatalog){
+      const countryKey=normalizeAdminName(row.admin);
+      const id=countryKey+"|"+String(row.key||row.sourceName);
+      const root=regionFind(id);
+      if(!regionMembers.has(root))regionMembers.set(root,[]);
+      regionMembers.get(root).push(row);
+    }
+    const regionMeta=new Map();
+    for(const [root,members] of regionMembers){
+      const first=members[0];
+      const countryKey=normalizeAdminName(first.admin);
+      const countryRows=regionRowsByCountry.get(countryKey)||[];
+      const roots=[...new Set(countryRows.map(row=>regionFind(countryKey+"|"+String(row.key||row.sourceName))))].sort();
+      const regionIndex=roots.indexOf(root)+1;
+      const regionKey=countryKey+"|region-"+regionIndex;
+      const regionName="منطقه "+regionIndex;
+      const keys=members.map(row=>String(row.key));
+      regionMeta.set(root,{region_key:regionKey,region_name:regionName,region_province_keys:keys});
+      for(const row of members){
+        row.region_key=regionKey;
+        row.region_name=regionName;
+        row.region_province_keys=keys;
+      }
+    }
+    // Rebuild only inter-region lines. Borders inside a merged region disappear.
+    for(const boundary of provinceBoundaryFeatures){
+      const countryRows=regionRowsByCountry.get(normalizeAdminName(
+        provinceSelectionCatalog.find(row=>row.adminCode===boundary.adminCode)?.admin||""
+      ));
+      const countryKey=countryRows?.length?normalizeAdminName(countryRows[0].admin):"";
+      const left=regionNameLookup.get(countryKey+"|"+normalizeAdminName(boundary.left));
+      const right=regionNameLookup.get(countryKey+"|"+normalizeAdminName(boundary.right));
+      if(left&&right&&regionFind(left)===regionFind(right))continue;
+      for(const segment of boundary.segments)positions.push(...segment);
+    }
+
     if(positions.length){
       const geometry=new THREE.BufferGeometry();
       geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
@@ -1397,7 +1489,7 @@ async function addHistoricalProvinceBorders() {
       earth.add(lines);
     }
     provinceCatalogReady=true;
-    console.info("Global ADM1 boundaries loaded:",lineFeatureCount,"line features;",lineSegmentCount,"segments;",provinceSelectionCatalog.length,"province entries;",labelCount,"labels;",provinceHitFeatures.length,"polygon hit regions.");
+    console.info("Global ADM1 regions loaded:",lineFeatureCount,"source line features;",positions.length/6,"visible region-border segments;",provinceSelectionCatalog.length,"province entries;",regionMembers.size,"merged regions;",provinceHitFeatures.length,"polygon hit regions.");
     while(pendingProvinceCatalogRequests.length)respondProvinceCatalog(pendingProvinceCatalogRequests.shift());
   }catch(error){
     provinceCatalogReady=true;
