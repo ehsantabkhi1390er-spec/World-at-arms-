@@ -1752,21 +1752,37 @@ canvas.addEventListener("pointerup", (e) => {
       };
       const country=countryNames[selected.admin]||persianizeGeoName(selected.admin);
       const province=provinceNames[selected.name]||persianizeGeoName(selected.name);
-      // Highlight the actual selected province boundary; no marker/dot is placed.
+      const selectedRegion=provinceSelectionCatalog.find(row=>
+        String(row.key)===String(selected.key)&&normalizeAdminName(row.admin)===normalizeAdminName(selected.admin)
+      );
+      const selectedRegionKey=selectedRegion?.region_key||"";
+      const regionProvinceKeys=selectedRegion?.region_province_keys||[String(selected.key)];
+      const regionName=selectedRegion?.region_name||province;
+      // Highlight the outside edge of the whole merged region, not one source province.
       if(selectedProvinceOutline){
         earth.remove(selectedProvinceOutline);
         selectedProvinceOutline.geometry?.dispose?.();
         selectedProvinceOutline.material?.dispose?.();
         selectedProvinceOutline=null;
       }
-      const selectedName=String(selected.sourceName||selected.name||"").trim().toLowerCase();
       const selectedAdminCode=String(selected.adminCode||"").trim().toUpperCase();
+      const regionMemberSet=new Set(regionProvinceKeys.map(String));
+      const nameToRegion=new Map();
+      for(const row of provinceSelectionCatalog){
+        if(normalizeAdminName(row.admin)!==normalizeAdminName(selected.admin))continue;
+        for(const label of [row.sourceName,row.name]){
+          if(label)nameToRegion.set(normalizeAdminName(label),String(row.region_key||row.key));
+        }
+      }
       const outlinePositions=[];
       for(const boundary of provinceBoundaryFeatures){
         const sameCountry=!selectedAdminCode||!boundary.adminCode||boundary.adminCode.toUpperCase()===selectedAdminCode;
         if(!sameCountry)continue;
-        const matches=[boundary.left,boundary.right].some(name=>String(name||"").trim().toLowerCase()===selectedName);
-        if(matches)for(const segment of boundary.segments)outlinePositions.push(...segment);
+        const leftRegion=nameToRegion.get(normalizeAdminName(boundary.left));
+        const rightRegion=nameToRegion.get(normalizeAdminName(boundary.right));
+        const leftInside=leftRegion===selectedRegionKey;
+        const rightInside=rightRegion===selectedRegionKey;
+        if(leftInside!==rightInside)for(const segment of boundary.segments)outlinePositions.push(...segment);
       }
       if(outlinePositions.length){
         const outlineGeometry=new THREE.BufferGeometry();
@@ -1782,8 +1798,11 @@ canvas.addEventListener("pointerup", (e) => {
       parent.postMessage({
         type:"waa-globe-province-selected",
         province_key:selected.key,
-        province_name:province,
+        province_name:regionName,
         province_name_original:selected.name,
+        region_key:selectedRegionKey,
+        region_province_keys:regionProvinceKeys,
+        region_province_count:regionProvinceKeys.length,
         country_name:country,
         country_name_original:selected.admin,
         lat:selected.lat,lng:selected.lng,
