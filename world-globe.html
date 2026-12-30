@@ -1385,9 +1385,9 @@ async function addHistoricalProvinceBorders() {
       }
     }
 
-    // Build compact map regions for countries with dense ADM1 subdivisions.
-    // Adjacent provinces are merged first, using their shared-boundary graph and
-    // geographic centres; large countries retain more detail than small countries.
+    // Build exactly eight named map regions per country whenever the source has
+    // at least eight ADM1 areas. Regions are formed by dissolving adjacent borders;
+    // country outlines are untouched, so no internal line can cross into a neighbor.
     const regionParent=new Map();
     const regionRowsByCountry=new Map();
     const regionNameLookup=new Map();
@@ -1403,11 +1403,32 @@ async function addHistoricalProvinceBorders() {
       regionParent.set(rb,ra);
       return true;
     };
+    const rowId=row=>normalizeAdminName(row.admin)+"|"+String(row.key||row.sourceName);
+    const regionPriorityNames={
+      iran:["Tehran","Mazandaran","Hormozgan","Kurdistan","Razavi Khorasan","Sistan and Baluchestan","East Azerbaijan","Khuzestan"],
+      germany:["Berlin","Bavaria","Saxony","Brandenburg","Hesse","Pomerania","Silesia","Westphalia"],
+      "united states":["California","Texas","New York","Florida","Illinois","Pennsylvania","Ohio","Washington"],
+      japan:["Hokkaido","Tokyo","Osaka","Kyoto","Aichi","Hiroshima","Fukuoka","Kanagawa"],
+      china:["Beijing","Shanghai","Guangdong","Sichuan","Jiangsu","Zhejiang","Shandong","Liaoning"],
+      italy:["Lombardy","Lazio","Sicily","Tuscany","Veneto","Piedmont","Campania","Sardinia"],
+      france:["Île-de-France","Normandy","Brittany","Provence-Alpes-Côte d'Azur","Occitanie","Nouvelle-Aquitaine","Hauts-de-France","Grand Est"]
+    };
+    const regionNameOverrides={
+      "east aze​​rbaijan":"آذربایجان","east azerbaijan":"آذربایجان","west azerbaijan":"آذربایجان",
+      "berlin":"برلین","bavaria":"بایرن","saxony":"زاکسن","brandenburg":"براندنبورگ",
+      "hesse":"هسن","pomerania":"پومرانی","silesia":"سیلیزی","westphalia":"وستفالن",
+      "tehran":"تهران","mazandaran":"مازندران","hormozgan":"هرمزگان","kurdistan":"کردستان",
+      "razavi khorasan":"خراسان رضوی","sistan and baluchestan":"سیستان و بلوچستان","khuzestan":"خوزستان",
+      "california":"کالیفرنیا","texas":"تگزاس","new york":"نیویورک","florida":"فلوریدا",
+      "tokyo":"توکیو","osaka":"اوساکا","kyoto":"کیوتو","beijing":"پکن","shanghai":"شانگهای",
+      "lombardy":"لمباردی","lazio":"لاتزیو","sicily":"سیسیل","tuscany":"توسکانی",
+      "île-de-france":"ایل-دو-فرانس","normandy":"نرماندی","brittany":"برتانی"
+    };
     for(const row of provinceSelectionCatalog){
       const countryKey=normalizeAdminName(row.admin);
       if(!regionRowsByCountry.has(countryKey))regionRowsByCountry.set(countryKey,[]);
       regionRowsByCountry.get(countryKey).push(row);
-      const id=countryKey+"|"+String(row.key||row.sourceName);
+      const id=rowId(row);
       regionParent.set(id,id);
       for(const label of [row.sourceName,row.name]){
         const nameKey=countryKey+"|"+normalizeAdminName(label);
@@ -1415,37 +1436,49 @@ async function addHistoricalProvinceBorders() {
       }
     }
     for(const [countryKey,rows] of regionRowsByCountry){
-      const count=rows.length;
-      // Compact small countries aggressively while preserving more detail in major powers.
-      // Targets are region counts, not province counts:
-      // <=5 provinces: 1 region; <=12: 2; <=25: 3; <=45: 5; <=80: 8; larger: 12.
-      const target=count<=5?1:count<=12?2:count<=25?3:count<=45?5:count<=80?8:12;
-      if(count<=target)continue;
+      const target=Math.min(8,rows.length);
+      if(rows.length<=target)continue;
       const edges=[];
       for(const boundary of provinceBoundaryFeatures){
         if(boundary.adminCode && rows[0]?.adminCode && boundary.adminCode!==rows[0].adminCode)continue;
         const a=regionNameLookup.get(countryKey+"|"+normalizeAdminName(boundary.left));
         const b=regionNameLookup.get(countryKey+"|"+normalizeAdminName(boundary.right));
         if(!a||!b||a===b)continue;
-        const ra=rows.find(row=>countryKey+"|"+String(row.key||row.sourceName)===a);
-        const rb=rows.find(row=>countryKey+"|"+String(row.key||row.sourceName)===b);
+        const ra=rows.find(row=>rowId(row)===a);
+        const rb=rows.find(row=>rowId(row)===b);
         if(!ra||!rb)continue;
         const dLat=(Number(ra.lat)-Number(rb.lat))*Math.PI/180;
         const dLng=((Number(ra.lng)-Number(rb.lng)+540)%360-180)*Math.PI/180*Math.cos((Number(ra.lat)+Number(rb.lat))*Math.PI/360);
         edges.push({a,b,d:dLat*dLat+dLng*dLng});
       }
       edges.sort((a,b)=>a.d-b.d);
-      let clusters=count;
+      let clusters=new Set(rows.map(row=>regionFind(rowId(row)))).size;
       for(const edge of edges){
         if(clusters<=target)break;
         if(regionUnion(edge.a,edge.b))clusters--;
       }
+      // If islands or disconnected source polygons leave too many components,
+      // merge the nearest remaining components. This affects region ownership
+      // only; it never creates a line outside the source country's land geometry.
+      if(clusters>target){
+        const fallback=[];
+        for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+          const a=rowId(rows[i]),b=rowId(rows[j]);
+          if(regionFind(a)===regionFind(b))continue;
+          const dLat=(Number(rows[i].lat)-Number(rows[j].lat))*Math.PI/180;
+          const dLng=((Number(rows[i].lng)-Number(rows[j].lng)+540)%360-180)*Math.PI/180*Math.cos((Number(rows[i].lat)+Number(rows[j].lat))*Math.PI/360);
+          fallback.push({a,b,d:dLat*dLat+dLng*dLng});
+        }
+        fallback.sort((a,b)=>a.d-b.d);
+        for(const edge of fallback){
+          if(clusters<=target)break;
+          if(regionUnion(edge.a,edge.b))clusters--;
+        }
+      }
     }
     const regionMembers=new Map();
     for(const row of provinceSelectionCatalog){
-      const countryKey=normalizeAdminName(row.admin);
-      const id=countryKey+"|"+String(row.key||row.sourceName);
-      const root=regionFind(id);
+      const root=regionFind(rowId(row));
       if(!regionMembers.has(root))regionMembers.set(root,[]);
       regionMembers.get(root).push(row);
     }
@@ -1454,10 +1487,28 @@ async function addHistoricalProvinceBorders() {
       const first=members[0];
       const countryKey=normalizeAdminName(first.admin);
       const countryRows=regionRowsByCountry.get(countryKey)||[];
-      const roots=[...new Set(countryRows.map(row=>regionFind(countryKey+"|"+String(row.key||row.sourceName))))].sort();
+      const roots=[...new Set(countryRows.map(row=>regionFind(rowId(row))))].sort();
       const regionIndex=roots.indexOf(root)+1;
       const regionKey=countryKey+"|region-"+regionIndex;
-      const regionName="منطقه "+regionIndex;
+      const priorities=regionPriorityNames[countryKey]||[];
+      let representative=null;
+      for(const preferred of priorities){
+        representative=members.find(row=>
+          normalizeAdminName(row.sourceName)===normalizeAdminName(preferred)||
+          normalizeAdminName(row.name)===normalizeAdminName(preferred)
+        );
+        if(representative)break;
+      }
+      if(!representative){
+        representative=members.slice().sort((a,b)=>
+          Number(b.radius_degrees||0)-Number(a.radius_degrees||0)
+        )[0]||first;
+      }
+      const sourceLabel=String(representative.sourceName||"");
+      let regionName=regionNameOverrides[normalizeAdminName(sourceLabel)]||
+        regionNameOverrides[normalizeAdminName(representative.name)]||
+        representative.name||sourceLabel||("منطقه "+regionIndex);
+      if(countryKey==="iran" && /^(east|west) azerbaijan$/i.test(sourceLabel))regionName="آذربایجان";
       const keys=members.map(row=>String(row.key));
       regionMeta.set(root,{region_key:regionKey,region_name:regionName,region_province_keys:keys});
       for(const row of members){
