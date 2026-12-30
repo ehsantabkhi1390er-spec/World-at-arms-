@@ -1351,8 +1351,8 @@ async function addHistoricalProvinceBorders() {
     // Fallback: build the selectable province catalog directly from ADM1 polygons.
     // Label-point services can fail independently; without this fallback the map
     // renders province borders but every province tap silently returns no details.
-    if(polygonData && provinceSelectionCatalog.length===0){
-      const seenProvinceKeys=new Set();
+    if(polygonData){
+      const seenProvinceKeys=new Set(provinceSelectionCatalog.map(row=>normalizeAdminName(row.admin)+"|"+String(row.key||"")));
       for(const feature of polygonData.features){
         const p=feature&&feature.properties||{},g=feature&&feature.geometry;
         if(!g||!Array.isArray(g.coordinates))continue;
