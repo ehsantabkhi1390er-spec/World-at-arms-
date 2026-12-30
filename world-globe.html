@@ -1416,8 +1416,10 @@ async function addHistoricalProvinceBorders() {
     }
     for(const [countryKey,rows] of regionRowsByCountry){
       const count=rows.length;
-      // Small states are simplified aggressively; major powers keep finer regions.
-      const target=count<=4?Math.min(2,count):count<=8?3:count<=15?4:count<=30?6:count<=60?9:14;
+      // Compact small countries aggressively while preserving more detail in major powers.
+      // Targets are region counts, not province counts:
+      // <=5 provinces: 1 region; <=12: 2; <=25: 3; <=45: 5; <=80: 8; larger: 12.
+      const target=count<=5?1:count<=12?2:count<=25?3:count<=45?5:count<=80?8:12;
       if(count<=target)continue;
       const edges=[];
       for(const boundary of provinceBoundaryFeatures){
