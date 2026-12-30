@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>World at Arms — World Map</title>
   <style>
+    /* Remove the explanatory side HUD; province details are shown below the globe in the parent page. */
+    #hud{display:none!important}
   @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;600;700&display=swap');
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
@@ -1294,8 +1296,8 @@ async function addHistoricalProvinceBorders() {
       const spread=distances.length?distances[Math.min(distances.length-1,Math.floor(distances.length*0.8))]:0;
       const radius=THREE.MathUtils.clamp(0.95+spread,0.95,2.8);
       provinceSelectionCatalog.push({
-        key:row.key,name:row.name,admin:row.admin,
-        adminCode:String(row.properties?.adm0_a3||row.properties?.ADM0_A3||""),
+        key:row.key,name:row.name,sourceName:String(row.properties?.name||row.properties?.NAME||row.name),admin:row.admin,
+        adminCode:String(row.properties?.adm0_a3||row.properties?.ADM0_A3||row.properties?.sr_adm0_a3||""),
         lat:Number(lat.toFixed(5)),lng:Number(lng.toFixed(5)),
         radius_degrees:Number(radius.toFixed(2))
       });
@@ -1571,7 +1573,7 @@ canvas.addEventListener("pointerup", (e) => {
         selectedProvinceOutline.material?.dispose?.();
         selectedProvinceOutline=null;
       }
-      const selectedName=String(selected.name||"").trim().toLowerCase();
+      const selectedName=String(selected.sourceName||selected.name||"").trim().toLowerCase();
       const selectedAdminCode=String(selected.adminCode||"").trim().toUpperCase();
       const outlinePositions=[];
       for(const boundary of provinceBoundaryFeatures){
