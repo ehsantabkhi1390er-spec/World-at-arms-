@@ -1348,6 +1348,42 @@ async function addHistoricalProvinceBorders() {
         radius_degrees:Number(radius.toFixed(2))
       });
     }
+    // Fallback: build the selectable province catalog directly from ADM1 polygons.
+    // Label-point services can fail independently; without this fallback the map
+    // renders province borders but every province tap silently returns no details.
+    if(polygonData && provinceSelectionCatalog.length===0){
+      const seenProvinceKeys=new Set();
+      for(const feature of polygonData.features){
+        const p=feature&&feature.properties||{},g=feature&&feature.geometry;
+        if(!g||!Array.isArray(g.coordinates))continue;
+        const admin=String(p.admin||p.ADM0_NAME||p.sovereignt||"").trim();
+        const sourceName=String(p.name||p.NAME||p.name_en||p.NAME_EN||"").trim();
+        if(!admin||!sourceName||/minor island|aggregation/i.test(sourceName))continue;
+        const key=String(p.adm1_code||p.ADM1_CODE||p.diss_me||sourceName).trim();
+        const uniqueKey=normalizeAdminName(admin)+"|"+key;
+        if(!key||seenProvinceKeys.has(uniqueKey))continue;
+        seenProvinceKeys.add(uniqueKey);
+        const polygons=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];
+        let lngSum=0,latSum=0,count=0;
+        for(const polygon of polygons){
+          const ring=polygon&&polygon[0];
+          if(!Array.isArray(ring))continue;
+          for(const coord of ring){
+            if(!Array.isArray(coord)||!Number.isFinite(Number(coord[0]))||!Number.isFinite(Number(coord[1])))continue;
+            lngSum+=Number(coord[0]);latSum+=Number(coord[1]);count++;
+          }
+        }
+        if(!count)continue;
+        const name=getName({...p,name:sourceName});
+        provinceSelectionCatalog.push({
+          key,name:name||persianizeGeoName(sourceName),sourceName,admin,
+          adminCode:String(p.adm0_a3||p.ADM0_A3||p.sr_adm0_a3||""),
+          lat:Number((latSum/count).toFixed(5)),lng:Number((lngSum/count).toFixed(5)),
+          radius_degrees:1
+        });
+      }
+    }
+
     if(positions.length){
       const geometry=new THREE.BufferGeometry();
       geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
