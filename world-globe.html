@@ -174,6 +174,8 @@ const provinceBorderLayers = [];
 let selectedProvinceOutline = null;
 const provinceBoundaryFeatures = [];
 let provinceSelectionCatalog = [];
+// Actual ADM1 polygons are used for hit-testing; label-point radius guesses can select a neighbouring province.
+let provinceHitFeatures = [];
 let provinceCatalogReady = false;
 const pendingProvinceCatalogRequests = [];
 const infrastructureMarkers = [];
@@ -1132,6 +1134,33 @@ function persianizeGeoName(value){
   v=v.split("").map(ch=>chars[ch]??ch).join("");
   return v.replace(/\\s+/g," ").replace(/([اوی]){2,}/g,"$1").trim();
 }
+function provinceRingContains(lng,lat,ring){
+  if(!Array.isArray(ring)||ring.length<4)return false;
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const a=ring[i],b=ring[j];
+    if(!Array.isArray(a)||!Array.isArray(b))continue;
+    let ax=Number(a[0]),bx=Number(b[0]);
+    const ay=Number(a[1]),by=Number(b[1]);
+    if(!Number.isFinite(ax)||!Number.isFinite(bx)||!Number.isFinite(ay)||!Number.isFinite(by))continue;
+    while(ax-lng>180)ax-=360;while(ax-lng< -180)ax+=360;
+    while(bx-lng>180)bx-=360;while(bx-lng< -180)bx+=360;
+    if(((ay>lat)!==(by>lat))&&(lng<(bx-ax)*(lat-ay)/(by-ay)+ax))inside=!inside;
+  }
+  return inside;
+}
+function provinceGeometryContains(lng,lat,geometry){
+  if(!geometry||!Array.isArray(geometry.coordinates))return false;
+  const polygons=geometry.type==="Polygon"?[geometry.coordinates]:
+    geometry.type==="MultiPolygon"?geometry.coordinates:[];
+  for(const polygon of polygons){
+    if(!Array.isArray(polygon)||!polygon.length||!provinceRingContains(lng,lat,polygon[0]))continue;
+    let inHole=false;
+    for(let i=1;i<polygon.length;i++)if(provinceRingContains(lng,lat,polygon[i])){inHole=true;break;}
+    if(!inHole)return true;
+  }
+  return false;
+}
 async function addHistoricalProvinceBorders() {
   // Natural Earth 10m ADM1 internal lines cover 4,500+ subnational divisions.
   // Country borders remain supplied by the separate historical CShapes layer.
@@ -1139,6 +1168,8 @@ async function addHistoricalProvinceBorders() {
   const base="https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.1/geojson/";
   const linesUrl=base+"ne_10m_admin_1_states_provinces_lines.geojson";
   const labelsUrl=base+"ne_10m_admin_1_label_points.geojson";
+  // Lower-resolution polygon geometry keeps exact province hit-testing practical on phones.
+  const polygonsUrl=base+"ne_50m_admin_1_states_provinces.geojson";
   const loadGeoJSON=async url=>{
     const candidates=[url,url.replace("raw.githubusercontent.com","cdn.jsdelivr.net/gh").replace("/v5.1.1/","@v5.1.1/")];
     let lastError=null;
@@ -1228,10 +1259,25 @@ async function addHistoricalProvinceBorders() {
   const positions=[];
   let lineFeatureCount=0,lineSegmentCount=0,labelCount=0;
   try{
-    const [lineResult,labelResult]=await Promise.allSettled([loadGeoJSON(linesUrl),loadGeoJSON(labelsUrl)]);
+    const [lineResult,labelResult,polygonResult]=await Promise.allSettled([loadGeoJSON(linesUrl),loadGeoJSON(labelsUrl),loadGeoJSON(polygonsUrl)]);
     const lineData=lineResult.status==="fulfilled"?lineResult.value:null;
     const labelData=labelResult.status==="fulfilled"?labelResult.value:null;
-    if(!lineData&&!labelData)throw new Error("Both global ADM1 datasets failed to load.");
+    const polygonData=polygonResult.status==="fulfilled"?polygonResult.value:null;
+    if(!lineData&&!labelData&&!polygonData)throw new Error("All global ADM1 datasets failed to load.");
+    provinceHitFeatures=[];
+    if(polygonData){
+      for(const feature of polygonData.features){
+        const p=feature&&feature.properties||{},g=feature&&feature.geometry;
+        if(!g||!Array.isArray(g.coordinates))continue;
+        const admin=String(p.admin||p.ADM0_NAME||p.sovereignt||"").trim();
+        const name=String(p.name||p.NAME||p.name_en||p.NAME_EN||"").trim();
+        if(!admin||!name||/minor island|aggregation/i.test(name))continue;
+        let minLat=90,maxLat=-90;
+        const scan=coords=>{if(!Array.isArray(coords))return;if(typeof coords[0]==="number"){const lat=Number(coords[1]);if(Number.isFinite(lat)){minLat=Math.min(minLat,lat);maxLat=Math.max(maxLat,lat);}return;}for(const item of coords)scan(item);};
+        scan(g.coordinates);
+        if(minLat<=maxLat)provinceHitFeatures.push({admin,name,adminCode:String(p.adm0_a3||p.ADM0_A3||p.sr_adm0_a3||"").trim(),geometry:g,minLat,maxLat});
+      }
+    }
     if(lineData){
     for(const feature of lineData.features){
       const lineProperties=feature&&feature.properties||{};
@@ -1315,7 +1361,7 @@ async function addHistoricalProvinceBorders() {
       earth.add(lines);
     }
     provinceCatalogReady=true;
-    console.info("Global ADM1 boundaries loaded:",lineFeatureCount,"line features;",lineSegmentCount,"segments;",provinceSelectionCatalog.length,"province entries;",labelCount,"labels.");
+    console.info("Global ADM1 boundaries loaded:",lineFeatureCount,"line features;",lineSegmentCount,"segments;",provinceSelectionCatalog.length,"province entries;",labelCount,"labels;",provinceHitFeatures.length,"polygon hit regions.");
     while(pendingProvinceCatalogRequests.length)respondProvinceCatalog(pendingProvinceCatalogRequests.shift());
   }catch(error){
     provinceCatalogReady=true;
@@ -1498,16 +1544,28 @@ canvas.addEventListener("pointerup", (e) => {
     const lat=Math.asin(THREE.MathUtils.clamp(local.y,-1,1))*180/Math.PI;
     const lng=Math.atan2(-local.z,local.x)*180/Math.PI;
     const toRad=v=>v*Math.PI/180;
-    let selected=null, bestDistance=Infinity;
-    for(const province of provinceSelectionCatalog){
-      const p1=toRad(lat),p2=toRad(province.lat);
-      const dLat=toRad(province.lat-lat);
-      const dLng=toRad(((province.lng-lng+540)%360)-180);
-      const a=Math.sin(dLat/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dLng/2)**2;
-      const distance=2*Math.atan2(Math.sqrt(a),Math.sqrt(Math.max(0,1-a)))*180/Math.PI;
-      if(distance<bestDistance && distance<=Math.max(1.0,Number(province.radius_degrees)||1.0)){
-        bestDistance=distance; selected=province;
-      }
+    // Select only the ADM1 polygon actually underneath the pointer.
+    // Never fall back to the nearest label point: that caused large provinces
+    // and countries with dense subdivisions to return a different province.
+    let selected=null;
+    for(const province of provinceHitFeatures){
+      if(lat<province.minLat-0.02||lat>province.maxLat+0.02)continue;
+      if(!provinceGeometryContains(lng,lat,province.geometry))continue;
+      const catalog=provinceSelectionCatalog.find(row=>
+        normalizeAdminName(row.admin)===normalizeAdminName(province.admin) &&
+        (row.key===String(province.adminCode||"") || normalizeAdminName(row.sourceName)===normalizeAdminName(province.name) || normalizeAdminName(row.name)===normalizeAdminName(province.name))
+      );
+      selected={
+        key:catalog?.key||String(province.adminCode||province.name),
+        name:catalog?.name||persianizeGeoName(province.name),
+        sourceName:province.name,
+        admin:province.admin,
+        adminCode:province.adminCode,
+        lat:catalog?.lat??lat,
+        lng:catalog?.lng??lng,
+        radius_degrees:catalog?.radius_degrees??1
+      };
+      break;
     }
     if(selected){
       const countryNames={
