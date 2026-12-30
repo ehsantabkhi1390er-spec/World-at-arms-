@@ -1105,6 +1105,29 @@ addCountryBorders();
  * nearest globally complete fallback country-by-country. The 1939 national
  * borders remain the separate, stronger CShapes layer above.
  */
+// Convert any remaining Latin ADM1/country names to Persian script so
+// untranslated source entries never leak English labels into the UI.
+function persianizeGeoName(value){
+  let v=String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").trim();
+  if(!v)return "";
+  const digraphs=[
+    [/sch/gi,"ش"],[/sh/gi,"ش"],[/ch/gi,"چ"],[/zh/gi,"ژ"],[/kh/gi,"خ"],
+    [/gh/gi,"غ"],[/ph/gi,"ف"],[/th/gi,"ث"],[/ck/gi,"ک"],[/ng/gi,"نگ"],
+    [/qu/gi,"کو"],[/oo/gi,"و"],[/ee/gi,"ی"],[/ou/gi,"او"],[/au/gi,"او"],
+    [/ai/gi,"ای"],[/ay/gi,"ی"],[/ei/gi,"ی"],[/ie/gi,"ی"],[/ea/gi,"ی"]
+  ];
+  for(const [pattern,replacement] of digraphs)v=v.replace(pattern,replacement);
+  const chars={
+    a:"ا",b:"ب",c:"ک",d:"د",e:"",f:"ف",g:"گ",h:"ه",i:"ی",j:"ج",k:"ک",
+    l:"ل",m:"م",n:"ن",o:"و",p:"پ",q:"ق",r:"ر",s:"س",t:"ت",u:"و",v:"و",
+    w:"و",x:"کس",y:"ی",z:"ز",
+    A:"ا",B:"ب",C:"ک",D:"د",E:"",F:"ف",G:"گ",H:"ه",I:"ی",J:"ج",K:"ک",
+    L:"ل",M:"م",N:"ن",O:"و",P:"پ",Q:"ق",R:"ر",S:"س",T:"ت",U:"و",V:"و",
+    W:"و",X:"کس",Y:"ی",Z:"ز"
+  };
+  v=v.split("").map(ch=>chars[ch]??ch).join("");
+  return v.replace(/\\s+/g," ").replace(/([اوی]){2,}/g,"$1").trim();
+}
 async function addHistoricalProvinceBorders() {
   // Natural Earth 10m ADM1 internal lines cover 4,500+ subnational divisions.
   // Country borders remain supplied by the separate historical CShapes layer.
@@ -1152,11 +1175,11 @@ async function addHistoricalProvinceBorders() {
   };
   const getName=properties=>{
     const p=properties||{};
-    const preferred=["name_fa","NAME_FA","name_local","NAME_LOCAL","name:fa","name_native","NAME_NATIVE","name","NAME","NAME_1"];
-    let english="";
-    for(const key of preferred) if(typeof p[key]==="string"&&p[key].trim()){english=p[key].trim();break;}
-    if(!english) return "";
-    return persianProvinceNames[english]||english;
+    const preferred=["name_fa","NAME_FA","name:fa","name","NAME","NAME_1","name_local","NAME_LOCAL","name_native","NAME_NATIVE"];
+    let sourceName="";
+    for(const key of preferred) if(typeof p[key]==="string"&&p[key].trim()){sourceName=p[key].trim();break;}
+    if(!sourceName) return "";
+    return persianProvinceNames[sourceName]||persianizeGeoName(sourceName);
   };
   const pathParts=geometry=>{
     if(!geometry)return [];
@@ -1532,8 +1555,8 @@ canvas.addEventListener("pointerup", (e) => {
         "Crimea":"کریمه","Donetsk":"دونتسک","Kharkiv":"خارکیف",
         "England":"انگلستان","Scotland":"اسکاتلند","Wales":"ولز","Northern Ireland":"ایرلند شمالی"
       };
-      const country=countryNames[selected.admin]||selected.admin;
-      const province=provinceNames[selected.name]||selected.name;
+      const country=countryNames[selected.admin]||persianizeGeoName(selected.admin);
+      const province=provinceNames[selected.name]||persianizeGeoName(selected.name);
       if(window.selectedProvinceMarker) earth.remove(window.selectedProvinceMarker);
       const marker=new THREE.Group();
       const halo=new THREE.Mesh(
