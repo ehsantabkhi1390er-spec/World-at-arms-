@@ -1255,26 +1255,8 @@ async function addHistoricalProvinceBorders() {
       }
       const lng=Math.atan2(sin,cos)*180/Math.PI;
       const lat=latSum/pts.length;
-      const center=latLng(lat,lng,1.022);
-      const label=makeLabel(row.name,"#b9c6d8");
-      label.position.copy(center);
-      const normal=center.clone().normalize();
-      const north=new THREE.Vector3(0,1,0);
-      const up=north.clone().addScaledVector(normal,-north.dot(normal)).normalize();
-      if(up.lengthSq()<0.0001)up.set(0,0,1);
-      const right=up.clone().cross(normal).normalize();
-      up.copy(normal).cross(right).normalize();
-      label.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,normal));
-      label.scale.set(0.115,0.026,1);
-      label.userData.baseScale={x:0.115,y:0.026};
-      label.userData.isProvinceLabel=true;
-      label.userData.provinceAdmin=row.admin;
-      label.renderOrder=1.6;
-      label.visible=false;
-      provinceLabels.push(label);
-      earth.add(label);
-      labelCount++;
-
+      // Province names are intentionally not drawn on the globe. The catalog
+      // remains available for tap/click selection and the province picker.
       const distances=pts.map(point=>{
         const dLat=(point[1]-lat)*Math.PI/180;
         const dLng=((point[0]-lng+540)%360-180)*Math.PI/180*Math.cos(lat*Math.PI/180);
@@ -1473,6 +1455,88 @@ canvas.addEventListener("pointerup", (e) => {
     },"*");
     return;
   }
+  // Select a province from the globe surface. Labels stay hidden; the
+  // selected province is identified in Persian in the information panel.
+  const landHits = ray.intersectObject(sphere,false);
+  if (landHits.length && provinceCatalogReady && provinceSelectionCatalog.length) {
+    const local=earth.worldToLocal(landHits[0].point.clone()).normalize();
+    const lat=Math.asin(THREE.MathUtils.clamp(local.y,-1,1))*180/Math.PI;
+    const lng=Math.atan2(-local.z,local.x)*180/Math.PI;
+    const toRad=v=>v*Math.PI/180;
+    let selected=null, bestDistance=Infinity;
+    for(const province of provinceSelectionCatalog){
+      const p1=toRad(lat),p2=toRad(province.lat);
+      const dLat=toRad(province.lat-lat);
+      const dLng=toRad(((province.lng-lng+540)%360)-180);
+      const a=Math.sin(dLat/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dLng/2)**2;
+      const distance=2*Math.atan2(Math.sqrt(a),Math.sqrt(Math.max(0,1-a)))*180/Math.PI;
+      if(distance<bestDistance && distance<=Math.max(1.0,Number(province.radius_degrees)||1.0)){
+        bestDistance=distance; selected=province;
+      }
+    }
+    if(selected){
+      const countryNames={
+        "United States":"ایالات متحده آمریکا","United States of America":"ایالات متحده آمریکا",
+        "Russia":"شوروی","Soviet Union":"شوروی","Iran":"ایران","Afghanistan":"افغانستان",
+        "Germany":"آلمان","France":"فرانسه","United Kingdom":"بریتانیا","Great Britain":"بریتانیا",
+        "Italy":"ایتالیا","Japan":"ژاپن","China":"چین","Poland":"لهستان","Spain":"اسپانیا",
+        "Portugal":"پرتغال","Netherlands":"هلند","Belgium":"بلژیک","Switzerland":"سوئیس",
+        "Austria":"اتریش","Hungary":"مجارستان","Romania":"رومانی","Bulgaria":"بلغارستان",
+        "Greece":"یونان","Turkey":"ترکیه","Yugoslavia":"یوگسلاوی","Czechoslovakia":"چکسلواکی",
+        "Denmark":"دانمارک","Norway":"نروژ","Sweden":"سوئد","Finland":"فنلاند",
+        "Canada":"کانادا","Australia":"استرالیا","New Zealand":"نیوزیلند","Brazil":"برزیل",
+        "Argentina":"آرژانتین","South Africa":"آفریقای جنوبی","Egypt":"مصر","Iraq":"عراق",
+        "Saudi Arabia":"عربستان سعودی","India":"هند","Thailand":"تایلند","Siam":"سیام",
+        "Mexico":"مکزیک","Venezuela":"ونزوئلا","Albania":"آلبانی","Ireland":"ایرلند"
+      };
+      const provinceNames={
+        "Bavaria":"بایرن","Prussia":"پروس","Saxony":"زاکسن","Hesse":"هسن",
+        "East Prussia":"پروس شرقی","Silesia":"سیلیزی","Pomerania":"پومرانی",
+        "Bohemia":"بوهم","Moravia":"موراویا","Lombardy":"لمباردی","Sicily":"سیسیل",
+        "Catalonia":"کاتالونیا","Andalusia":"اندلس","Brittany":"برتانی","Normandy":"نرماندی",
+        "Île-de-France":"ایل-دو-فرانس","Scotland":"اسکاتلند","Wales":"ولز",
+        "England":"انگلستان","Quebec":"کبک","Ontario":"انتاریو","California":"کالیفرنیا",
+        "Texas":"تگزاس","Alaska":"آلاسکا","New South Wales":"نیو ساوت ولز",
+        "Victoria":"ویکتوریا","Queensland":"کوئینزلند","Hokkaido":"هوکایدو",
+        "Tokyo":"توکیو","Kyoto":"کیوتو","Beijing":"پکن","Shanghai":"شانگهای",
+        "Tehran":"تهران","Isfahan":"اصفهان","Esfahan":"اصفهان","Fars":"فارس",
+        "Khuzestan":"خوزستان","Kerman":"کرمان","Gilan":"گیلان","Mazandaran":"مازندران",
+        "Kabul":"کابل","Herat":"هرات","Kandahar":"قندهار"
+      };
+      const country=countryNames[selected.admin]||selected.admin;
+      const province=provinceNames[selected.name]||selected.name;
+      if(window.selectedProvinceMarker) earth.remove(window.selectedProvinceMarker);
+      const marker=new THREE.Group();
+      const halo=new THREE.Mesh(
+        new THREE.RingGeometry(0.018,0.027,48),
+        new THREE.MeshBasicMaterial({color:0x42ff91,transparent:true,opacity:0.95,side:THREE.DoubleSide,depthTest:true,depthWrite:false})
+      );
+      halo.position.copy(latLng(selected.lat,selected.lng,1.032));
+      halo.lookAt(halo.position.clone().multiplyScalar(2));
+      marker.add(halo);
+      const dot=new THREE.Mesh(
+        new THREE.SphereGeometry(0.008,16,12),
+        new THREE.MeshBasicMaterial({color:0xbaffd0,depthTest:true})
+      );
+      dot.position.copy(latLng(selected.lat,selected.lng,1.035));
+      marker.add(dot);
+      earth.add(marker);
+      window.selectedProvinceMarker=marker;
+      tipEl.className="show infrastructure-tip";
+      tipEl.textContent="استان: "+province+"\nکشور: "+country;
+      parent.postMessage({
+        type:"waa-globe-province-selected",
+        province_key:selected.key,
+        province_name:province,
+        province_name_original:selected.name,
+        country_name:country,
+        country_name_original:selected.admin,
+        lat:selected.lat,lng:selected.lng,
+        radius_degrees:selected.radius_degrees
+      },"*");
+      return;
+    }
+  }
   const hits = ray.intersectObjects(pickables, true);
   if (!hits.length) { tipEl.className=""; return; }
   let o = hits[0].object;
@@ -1556,8 +1620,6 @@ function loop(t) {
     layer.visible = provinceZoom > 0.015;
     if (layer.material) layer.material.opacity = 0.10 + provinceZoom * 0.48;
   }
-  const showProvinceLabels = camDist < 2.45;
-  for (const label of provinceLabels) label.visible = showProvinceLabels;
   // City names appear only on close zoom; country names remain for the overview.
   const showCities = camDist < 2.05;
   for (const label of countryLabels) label.visible = !showCities;
@@ -1581,27 +1643,6 @@ function loop(t) {
     const w = Math.max(18, label.scale.x * (label.userData.textWidthRatio || 0.35) * pixelsPerWorldUnit) + (showCities ? 24 : 18);
     const h = Math.max(showCities ? 10 : 16, label.scale.y * 0.68 * pixelsPerWorldUnit) + (showCities ? 12 : 10);
     const box = { l:sx-w/2, r:sx+w/2, t:sy-h/2, b:sy+h/2 };
-    const collides = occupied.some(o => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t);
-    label.visible = !collides;
-    if (!collides) occupied.push(box);
-  }
-  // Province labels are independently decluttered; show the closest readable names
-  // instead of stacking every administrative label on top of its neighbours.
-  const orderedProvinceLabels = provinceLabels.slice().sort((a,b) =>
-    (b.userData.textWidthRatio || 0) - (a.userData.textWidthRatio || 0)
-  );
-  for (const label of orderedProvinceLabels) {
-    const projected = label.getWorldPosition(new THREE.Vector3()).project(camera);
-    if (!showProvinceLabels || projected.z < -1 || projected.z > 1 ||
-        Math.abs(projected.x) > 1.04 || Math.abs(projected.y) > 1.04) {
-      label.visible = false;
-      continue;
-    }
-    const sx = (projected.x * 0.5 + 0.5) * renderer.domElement.clientWidth;
-    const sy = (-projected.y * 0.5 + 0.5) * renderer.domElement.clientHeight;
-    const w = Math.max(14, label.scale.x * (label.userData.textWidthRatio || 0.3) * pixelsPerWorldUnit) + 8;
-    const h = Math.max(9, label.scale.y * 0.62 * pixelsPerWorldUnit) + 5;
-    const box = {l:sx-w/2,r:sx+w/2,t:sy-h/2,b:sy+h/2};
     const collides = occupied.some(o => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t);
     label.visible = !collides;
     if (!collides) occupied.push(box);
