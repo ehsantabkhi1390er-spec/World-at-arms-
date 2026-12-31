@@ -8,8 +8,8 @@ const user = tg?.initDataUnsafe?.user;
 const main = document.querySelector("main");
 
 // اتصال به دیتابیس
-const SUPABASE_URL = "https://hgaliwladnrtfdkwbtzz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_UNoDUa2CHIf4SUbjygOR6g__l3Q0Ezb";
+const SUPABASE_URL = "https://pcwnyhbwfqlinrvsnzfj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3JAM_Ipawtfrqy59iSUnJg_PS5OYUcJ";
 
 let supabaseClient;
 let selectedWorld = null;
