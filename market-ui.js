@@ -142,7 +142,7 @@ const vals=selected.type==="unit"?[100,500,1000,"max"]:[100000,500000,1000000,"m
 const labels=selected.type==="unit"?["۱۰۰ یگان","۵۰۰ یگان","۱۰۰۰ یگان","حداکثر"]:["۱۰۰ هزار","۵۰۰ هزار","۱ میلیون","حداکثر"];
 document.querySelectorAll("#marketPage [data-qty]").forEach((b,i)=>{b.dataset.qty=vals[i];b.textContent=labels[i];});
 }
-async function call(action,extra={}){const gameState=getGameState();if(!gameState?.myCountry?.id)throw Error("کشور انتخاب‌شده پیدا نشد یا بازی هنوز آماده نشده است.");return postFunction("https://hgaliwladnrtfdkwbtzz.supabase.co/functions/v1/world-market",{initData:getTelegramInitData(),country_id:gameState.myCountry.id,action,...extra});}
+async function call(action,extra={}){const gameState=getGameState();if(!gameState?.myCountry?.id)throw Error("کشور انتخاب‌شده پیدا نشد یا بازی هنوز آماده نشده است.");return postFunction("https://pcwnyhbwfqlinrvsnzfj.supabase.co/functions/v1/world-market",{initData:getTelegramInitData(),country_id:gameState.myCountry.id,action,...extra});}
 function itemList(){
 let last="";
 const shown=items.filter(x=>scope==="resource"?x.type==="resource":x.type==="unit");
